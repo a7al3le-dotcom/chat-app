@@ -1,0 +1,19 @@
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+#login {
+  margin-top: 50px;
+}
+
+#chat-room {
+  margin-top: 20px;
+}
+
+#messages {
+  height: 200px;
+  overflow-y: scroll;
+  border: 1px solid #ccc;
+  padding: 10px;
+}
