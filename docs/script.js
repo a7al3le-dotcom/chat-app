@@ -84,3 +84,37 @@ document.getElementById('message').addEventListener('keydown', (e) => {
     window.sendMessage();
   }
 });
+
+// زر الخروج: يعيد إلى شاشة الدخول ويقطع الاتصال
+document.getElementById('leave').addEventListener('click', () => location.reload());
+
+// لوحة الإيموجي
+const EMOJIS = ('😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😇 🥰 😍 🤩 😘 😋 😜 🤪 🤑 🤗 🤭 🤔 🤐 😐 😶 😏 😒 🙄 😬 ' +
+  '😌 😔 😪 😴 😷 🤒 🥵 🥶 😵 🤯 🥳 😎 🤓 😕 🙁 😮 😲 😳 🥺 😢 😭 😱 😞 😩 😤 😡 🤬 💀 💩 👻 ' +
+  '❤️ 🧡 💛 💚 💙 💜 🖤 💔 💕 💯 🔥 ✨ 🌹 🌷 🎉 🎁 👍 👎 👌 ✌️ 🤝 👏 🙌 🙏 💪 👋 ☕ ⚽').split(' ');
+const panel = document.getElementById('emojis');
+const emojiBtn = document.getElementById('emojiBtn');
+const messageInput = document.getElementById('message');
+
+function showEmojis(open) {
+  panel.hidden = !open;
+  emojiBtn.setAttribute('aria-expanded', String(open));
+}
+
+EMOJIS.forEach((emoji) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = emoji;
+  button.addEventListener('click', () => {
+    // يُدرج عند موضع المؤشر دون تجاوز حد الطول
+    const { selectionStart, selectionEnd, value } = messageInput;
+    if (value.length - (selectionEnd - selectionStart) + emoji.length > 1000) return;
+    messageInput.setRangeText(emoji, selectionStart, selectionEnd, 'end');
+  });
+  panel.appendChild(button);
+});
+
+emojiBtn.addEventListener('click', () => showEmojis(panel.hidden));
+messageInput.addEventListener('focus', () => showEmojis(false));
+document.getElementById('send').addEventListener('click', () => showEmojis(false));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') showEmojis(false); });

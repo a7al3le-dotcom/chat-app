@@ -15,7 +15,10 @@
 
   <div id="chat-room" style="display:none;">
     <div id="messages"></div>
+    <div id="emojis" hidden></div>
     <div id="composer">
+      <button type="button" id="leave" aria-label="خروج" title="خروج"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M9 12h11M16 8l4 4-4 4"/></svg></button>
+      <button type="button" id="emojiBtn" aria-label="الإيموجي" title="الإيموجي" aria-expanded="false" aria-controls="emojis">🙂</button>
       <textarea id="message" rows="1" dir="auto" placeholder="اكتب رسالتك هنا" maxlength="1000" enterkeyhint="send"></textarea>
       <button id="send" onclick="sendMessage()">إرسال</button>
     </div>

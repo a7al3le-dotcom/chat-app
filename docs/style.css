@@ -117,3 +117,60 @@ body {
   font: inherit;
   cursor: pointer;
 }
+
+#leave {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  height: 32px;
+  padding: 5px;
+  border: 1px solid #2e6da4;
+  border-radius: 2px;
+  background: #733e4c;
+  color: #fff;
+  cursor: pointer;
+}
+
+#leave svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+
+#emojiBtn {
+  flex: 0 0 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#emojis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+  flex-shrink: 0;
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 4px;
+  border-top: 1px solid lavender;
+  background: #fff;
+}
+
+/* display: grid يلغي أثر hidden فنعيده */
+#emojis[hidden] {
+  display: none;
+}
+
+#emojis button {
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 22px;
+  cursor: pointer;
+}
