@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>دردشة رومشات</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -16,36 +17,52 @@
   <div id="chat-room" style="display:none;">
     <div id="messages"></div>
     <div id="emojis" hidden></div>
-    <div id="composer">
-      <button type="button" id="leave" aria-label="خروج" title="خروج"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6M9 12h11M16 8l4 4-4 4"/></svg></button>
+    <div id="composer" class="composer">
+      <button type="button" id="leave" class="fa fa-sign-out" aria-label="خروج" title="خروج">&nbsp;</button>
       <button type="button" id="emojiBtn" aria-label="الإيموجي" title="الإيموجي" aria-expanded="false" aria-controls="emojis">🙂</button>
       <textarea id="message" rows="1" dir="auto" placeholder="اكتب رسالتك هنا" maxlength="1000" enterkeyhint="send"></textarea>
-      <button id="send" onclick="sendMessage()">إرسال</button>
+      <button id="send" class="send fa fa-send" onclick="sendMessage()">إرسال</button>
     </div>
     <nav id="nav">
-      <button type="button" data-panel="usersPanel">👤 <span id="count">0</span></button>
-      <button type="button" data-panel="settingsPanel">⚙ الضبط</button>
+      <button type="button" class="fa fa-user" data-panel="usersPanel"><span id="count">0</span></button>
+      <button type="button" class="fa fa-comment" data-panel="privatePanel"><span id="unread"></span>خاص</button>
+      <button type="button" class="fa fa-users" data-panel="roomsPanel"><span></span>الغرف</button>
+      <button type="button" class="fa fa-comments" data-panel="wallPanel"><span></span>الحائط</button>
+      <button type="button" class="fa fa-gear" data-panel="settingsPanel"><span></span>الضبط</button>
     </nav>
   </div>
 
-  <dialog id="usersPanel">
-    <h2>المتصلون</h2>
-    <ul id="users"></ul>
-    <form method="dialog"><button>إغلاق</button></form>
+  <dialog id="usersPanel" class="panel">
+    <header><span class="title">المتواجدين</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
+    <input type="search" class="search" data-list="users" placeholder=".. البحث">
+    <div id="users" class="list"></div>
   </dialog>
-
-  <dialog id="settingsPanel">
-    <h2>الضبط</h2>
-    <form method="dialog">
-      <label>الاسم <input type="text" id="newName" maxlength="20"></label>
-      <label>حجم الخط
-        <select id="fontSize">
-          <option value="13.68px">صغير</option>
-          <option value="15.2px">عادي</option>
-          <option value="18px">كبير</option>
-        </select>
-      </label>
-      <button value="save">حفظ</button> <button value="">إلغاء</button>
+  <dialog id="privatePanel" class="panel">
+    <header><span class="title">الخاص</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
+    <div id="peers" class="list"></div>
+    <div id="private" class="list" hidden></div>
+    <form class="composer" id="privateForm" hidden><input type="text" maxlength="1000" placeholder="اكتب رسالتك هنا"><button class="send fa fa-send">إرسال</button></form>
+  </dialog>
+  <dialog id="roomsPanel" class="panel">
+    <header><span class="title">غرف الدردشه</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
+    <input type="search" class="search" data-list="rooms" placeholder=".. البحث">
+    <div id="rooms" class="list"></div>
+  </dialog>
+  <dialog id="wallPanel" class="panel">
+    <header><span class="title">الحائط</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
+    <div id="wall" class="list"></div>
+    <form class="composer" id="wallForm"><input type="text" maxlength="1000" placeholder="اكتب منشورك"><button class="send fa fa-send">نشر</button></form>
+  </dialog>
+  <dialog id="settingsPanel" class="panel">
+    <header><span class="title">الضبط</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
+    <form method="dialog" class="settings">
+      <label><input type="text" id="newName" maxlength="20"><span>الاسم</span></label>
+      <label><select id="fontSize">
+        <option value="13.68px">صغير</option>
+        <option value="15.2px">عادي</option>
+        <option value="18px">كبير</option>
+      </select><span>حجم الخط</span></label>
+      <button value="save">حفظ</button>
     </form>
   </dialog>
 
