@@ -2,7 +2,11 @@
 <html lang="ar" dir="ltr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- كالأصل: الجوال أولًا، صفحة بعرض 400 تُكبَّر أو تُصغَّر لعرض الجهاز (وبعد الدخول تُثبَّت في script.js) -->
+  <meta name="HandheldFriendly" content="True">
+  <meta name="viewport" content="width=400,maximum-scale=5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <link rel="preconnect" href="https://my-new-chat-app-532c4-default-rtdb.firebaseio.com">
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdnjs.cloudflare.com">
@@ -11,41 +15,49 @@
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
   <title>دردشة رومشات</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.5.0/css/font-awesome.min.css">
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=16">
 </head>
 <body class="login-page">
+  <!-- بناء الأصل: حاوية 394 بلون الرأس، وفيها العمود 390 عائمًا يمينًا بهامش -4 -->
+  <div class="dad">
   <div id="login">
-    <div class="lhead">
-      <span class="ltitle">دردشة رومشات</span>
-      <button type="button" id="refresh" class="fa fa-refresh" aria-label="تحديث" title="تحديث"></button>
-    </div>
-    <div class="ltabs"><span class="ltab fa fa-user">دخول الزوار</span></div>
-    <form class="lpane" id="loginForm">
-      <input type="text" id="username" placeholder="أكتب الاسم المستعار" maxlength="20" required autocomplete="nickname">
-      <button>دخول</button>
-    </form>
-    <div class="lbar">
-      <span id="loginstat" class="lstat">...</span>
-      <span class="lcount fa fa-user"><span id="lcount">0</span></span>
+    <div class="ltop">
+      <div class="lhead">
+        <span class="lbrand"><span class="llogo fa fa-comments" aria-hidden="true"></span><span class="ltitle">دردشة رومشات</span></span>
+        <button type="button" id="refresh" class="fa fa-refresh" aria-label="تحديث" title="تحديث"></button>
+      </div>
+      <div class="ltabs"><span class="ltabli"><span class="ltab fa fa-user">دخول الزوار</span></span></div>
+      <div class="lpanes">
+        <form class="lpane" id="loginForm">
+          <input type="text" id="username" placeholder="أكتب الاسم المستعار" maxlength="20" required autocomplete="nickname">
+          <button>دخول</button>
+        </form>
+      </div>
+      <div class="lbar">
+        <span id="loginstat" class="lstat">...</span>
+        <span class="lgap" aria-hidden="true"></span>
+        <span class="lcount fa fa-user"><span id="lcount">0</span></span>
+      </div>
     </div>
     <div id="lonline" class="list"></div>
     <div class="lfoot">دردشة رومشات</div>
+  </div>
   </div>
 
   <div id="chat-room" style="display:none;">
     <div id="messages"></div>
     <div id="composer" class="composer">
       <button type="button" id="leave" class="fa fa-sign-out" aria-label="خروج" title="خروج">&nbsp;</button>
-      <button type="button" class="emobtn" data-target="message" aria-label="الإيموجي" title="الإيموجي">🙂</button>
-      <textarea id="message" rows="1" dir="auto" placeholder="اكتب رسالتك هنا" maxlength="1000" enterkeyhint="send"></textarea>
+      <button type="button" class="emobtn" data-target="message" aria-label="الإيموجي" title="الإيموجي"><span class="emo">🙂</span></button>
+      <textarea id="message" rows="1" placeholder="اكتب رسالتك هنا" maxlength="1000" enterkeyhint="send"></textarea>
       <button id="send" class="send fa fa-send">إرسال</button>
     </div>
     <nav id="nav">
-      <button type="button" class="fa fa-user" data-panel="usersPanel"><span id="count">0</span></button>
-      <button type="button" id="pmNav" class="fa fa-comment" data-panel="privatePanel"><span id="unread"></span>خاص</button>
-      <button type="button" class="fa fa-users" data-panel="roomsPanel"><span></span>الغرف</button>
-      <button type="button" class="fa fa-comments" data-panel="wallPanel"><span id="wallCount"></span>الحائط</button>
-      <button type="button" class="fa fa-gear" data-panel="settingsPanel"><span></span>الضبط</button>
+      <button type="button" class="fa fa-user" data-panel="usersPanel" title="المتواجدين"><span id="count">0</span></button>
+      <button type="button" id="pmNav" class="fa fa-comment" data-panel="privatePanel" title="المحادثات الخاصه"><span id="unread"></span>خاص</button>
+      <button type="button" id="roomsNav" class="fa fa-users" data-panel="roomsPanel" title="غرف الدردشه: 3"><span></span>الغرف</button>
+      <button type="button" class="fa fa-comments" data-panel="wallPanel" title="الحائط"><span id="wallCount"></span>الحائط</button>
+      <button type="button" class="fa fa-gear" data-panel="settingsPanel" title="الإعدادات"><span></span>الضبط</button>
     </nav>
   </div>
 
@@ -53,38 +65,41 @@
   <div id="palette" class="popup" hidden><div class="cells"></div></div>
 
   <dialog id="usersPanel" class="panel">
-    <header><span class="title">المتواجدين</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
+    <header><span class="title">المتواجدين</span><button type="button" class="close fa fa-times" aria-label="إغلاق">&nbsp;</button></header>
     <div class="list scroller">
-      <input type="search" class="search" data-list="users" placeholder=".. البحث">
+      <textarea class="search" rows="1" data-list="users" placeholder=".. البحث"></textarea>
       <div id="users"></div>
     </div>
   </dialog>
   <dialog id="privatePanel" class="panel">
-    <header><span class="title">المحادثات الخاصه</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
+    <header><span class="title">المحادثات الخاصه</span><button type="button" class="close fa fa-times" aria-label="إغلاق">&nbsp;</button></header>
     <div id="peers" class="list"></div>
   </dialog>
   <dialog id="roomsPanel" class="panel">
-    <header><span class="title">غرف الدردشه</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
+    <header><span class="title">غرف الدردشه</span><button type="button" class="close fa fa-times" aria-label="إغلاق">&nbsp;</button></header>
     <div class="list scroller">
       <div class="roomtools">
-        <input type="search" class="search" data-list="rooms" placeholder="البحث عن رقم الغرفه #..">
+        <textarea class="search" rows="1" data-list="rooms" placeholder="البحث عن رقم الغرفه #.."></textarea>
         <button type="button" id="newRoom" class="fa fa-plus" hidden>غرفه جديدة</button>
       </div>
       <div id="rooms"></div>
     </div>
   </dialog>
   <dialog id="wallPanel" class="panel">
-    <header><span class="title">الحائط</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
+    <header><span class="title">الحائط</span><button type="button" class="close fa fa-times" aria-label="إغلاق">&nbsp;</button></header>
+    <div class="wbox"><div class="wcol">
     <div id="wall" class="list"></div>
     <form class="composer" id="wallForm">
+      <button type="button" class="tool share fa fa-share-alt" data-box="wall" aria-label="إرسال صورة" title="إرسال صورة" hidden></button>
       <button type="button" id="ytBtn" class="tool fa fa-youtube" aria-label="يوتيوب" title="بحث يوتيوب"></button>
-      <button type="button" class="emobtn" data-target="wallText" aria-label="الإيموجي" title="الإيموجي">🙂</button>
-      <textarea id="wallText" rows="1" dir="auto" maxlength="1000" placeholder="اكتب رسالتك هنا" enterkeyhint="send"></textarea>
+      <button type="button" class="emobtn" data-target="wallText" aria-label="الإيموجي" title="الإيموجي"><span class="emo">🙂</span></button>
+      <textarea id="wallText" rows="1" maxlength="1000" placeholder="اكتب رسالتك هنا" enterkeyhint="send"></textarea>
       <button class="send fa fa-send">إرسال</button>
     </form>
+    </div></div>
   </dialog>
   <dialog id="settingsPanel" class="panel">
-    <header><span class="title">الإعدادات</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
+    <header><span class="title">الإعدادات</span><button type="button" class="close fa fa-times" aria-label="إغلاق">&nbsp;</button></header>
     <div class="settings">
       <div class="profile">
         <div class="top">
@@ -95,8 +110,9 @@
             <div class="crow"><button type="button" class="swatch" data-key="b" aria-label="لون الخلفيه"></button><span class="lbl lbl1">لون الخلفيه</span></div>
           </div>
         </div>
-        <div class="frow"><textarea id="newName" maxlength="20" dir="auto"></textarea><span class="lbl">الزخرفه</span></div>
-        <div class="frow"><textarea id="statusLine" maxlength="100" dir="auto"></textarea><span class="lbl">الحاله</span></div>
+        <div class="frow"><textarea id="newName" maxlength="20"></textarea><span class="lbl">الزخرفه</span></div>
+        <div class="frow"><textarea id="statusLine" maxlength="100"></textarea><span class="lbl">الحاله</span></div>
+        <span id="ping" title="سرعة الاتصال"></span>
         <button type="button" id="saveSettings" class="save"><span class="fa fa-edit"></span> حـفـظ التغيرات</button>
       </div>
       <select id="zoom">
@@ -115,26 +131,36 @@
     </div>
   </dialog>
 
-  <dialog id="replyBox" class="modal">
-    <div class="mhead"><button type="button" class="mclose fa fa-times" aria-label="إغلاق"></button><span class="mtitle fa fa-comments">التعليقات</span></div>
-    <div class="rpost"></div>
-    <div id="replies" class="list"></div>
-    <form class="composer" id="replyForm">
-      <button type="button" class="emobtn" data-target="replyText" aria-label="الإيموجي" title="الإيموجي">🙂</button>
-      <textarea id="replyText" rows="1" dir="auto" maxlength="1000" placeholder="اكتب رسالتك هنا" enterkeyhint="send"></textarea>
-      <button class="send fa fa-send" aria-label="إرسال">&nbsp;&nbsp;&nbsp;</button>
-    </form>
+  <!-- بناء نوافذ الأصل: غلاف ثابت يملأ الشاشة، ثم صندوق النافذة، ثم المحتوى -->
+  <dialog id="replyBox" class="modal mwrap">
+    <div class="mdlg rdlg"><div class="mcontent rcontent">
+    <div class="mhead"><button type="button" class="mclose" aria-label="إغلاق"><i class="fa fa-times"></i></button><span class="mtitle fa fa-comments">التعليقات</span></div>
+    <div class="mbodyr">
+      <div class="rpost"></div>
+      <div class="rlist"><div id="replies" class="list"></div></div>
+      <form class="composer" id="replyForm">
+        <button type="button" class="emobtn" data-target="replyText" aria-label="الإيموجي" title="الإيموجي"><span class="emo">🙂</span></button>
+        <textarea id="replyText" rows="1" maxlength="1000" placeholder="اكتب رسالتك هنا" enterkeyhint="send"></textarea>
+        <button class="send fa fa-send" aria-label="إرسال">&nbsp;&nbsp;&nbsp;</button>
+      </form>
+    </div>
+    </div></div>
   </dialog>
 
-  <dialog id="roomMaker" class="modal">
-    <div class="mhead"><button type="button" class="mclose fa fa-times" aria-label="إغلاق"></button><span class="mtitle fa fa-comments">إنشاء غرفه جديدة</span></div>
+  <dialog id="roomMaker" class="modal mwrap">
+    <div class="mdlg kdlg"><div class="mcontent kcontent">
+    <div class="mhead"><button type="button" class="mclose" aria-label="إغلاق"><i class="fa fa-times"></i></button><span class="mtitle fa fa-comments">إنشاء غرفه جديدة</span></div>
+    <div class="mbwrap">
     <form id="roomForm" class="mbody">
       <input type="text" id="rTitle" placeholder="عنوان الغرفه" maxlength="40" required>
       <input type="text" id="rAbout" placeholder="الوصف" maxlength="100">
       <input type="number" id="rMax" placeholder="حجم الغرفه من 2 إلى 1000" min="2" max="1000">
+      <br>
       <button type="button" class="swatch big" data-key="room" aria-label="لون الغرفه"></button>
       <button class="make"><span class="fa fa-plus">إنشاء الغرفه</span></button>
     </form>
+    </div>
+    </div></div>
   </dialog>
 
   <!-- نافذة الخاص: أعلى اليسار، عرض 99.8% حتى 500، من 1 إلى 46% من الأسفل -->
@@ -148,8 +174,9 @@
     </div>
     <div id="private" class="list"></div>
     <form class="composer" id="privateForm">
-      <button type="button" class="emobtn" data-target="privateText" aria-label="الإيموجي" title="الإيموجي">🙂</button>
-      <textarea id="privateText" rows="1" dir="auto" maxlength="1000" placeholder="اكتب رسالتك هنا" enterkeyhint="send"></textarea>
+      <button type="button" class="pmshare share fa fa-share-alt" data-box="private" aria-label="إرسال صورة" title="إرسال صورة" hidden>&nbsp;&nbsp;&nbsp;&nbsp;</button>
+      <button type="button" class="emobtn" data-target="privateText" aria-label="الإيموجي" title="الإيموجي"><span class="emo">🙂</span></button>
+      <textarea id="privateText" rows="1" maxlength="1000" placeholder="اكتب رسالتك هنا" enterkeyhint="send"></textarea>
       <button class="send fa fa-send" aria-label="إرسال">&nbsp;&nbsp;&nbsp;</button>
     </form>
   </div>
@@ -164,17 +191,30 @@
     </div>
   </div>
 
-  <dialog id="profile">
-    <header><span id="pfName"></span><button type="button" class="fa fa-times" aria-label="إغلاق"></button></header>
-    <div class="pfpic"></div>
-    <div class="pfrow"><span class="pfco"><img id="pfFlag" alt=""><span id="pfCountry"></span></span><button type="button" id="pfRoom"><span class="rpic" aria-hidden="true"></span><span id="pfRoomName"></span></button></div>
-    <div id="pfMsg"></div>
-    <div class="pfacts">
-      <button type="button" id="pfPrivate" class="fa fa-comment">محادثه خاصه</button>
-      <button type="button" id="pfIgnore" class="fa fa-ban">تجاهل</button>
-    </div>
+  <dialog id="profile" class="mwrap">
+    <div class="mdlg pdlg"><div class="mcontent pcontent">
+    <div class="mhead phead2"><button type="button" class="mclose" aria-label="إغلاق"><i class="fa fa-times"></i></button><label id="pfTitle" class="ptitle"><img class="prank" alt="" width="0" height="18"><span id="pfName"></span></label></div>
+    <div class="pbody"><div class="pro">
+      <div class="pfpic"><div class="pfimg"></div></div>
+      <div class="pfrow">
+        <div class="pfco"><img id="pfFlag" alt=""><span id="pfCountry"></span></div>
+        <div class="proomw"><button type="button" id="pfRoom"><img class="rpic" alt="" width="24" height="24"><span id="pfRoomName"></span></button></div>
+        <div id="pfMsg"></div>
+      </div>
+      <button type="button" id="pfPrivate" class="pbtn fa fa-comment">محادثه خاصه</button>
+      <button type="button" id="pfAlert" class="pbtn fa fa-envelope-o" hidden>تنبيه</button>
+      <button type="button" id="pfLike" class="pbtn fa fa-heart" aria-label="إعجاب" hidden>0</button>
+      <button type="button" id="pfIgnore" class="pbtn fa fa-ban">تجاهل</button>
+    </div></div>
+    </div></div>
   </dialog>
 
-  <script type="module" src="script.js?v=14"></script>
+  <input type="file" id="shareFile" accept="image/*" hidden>
+  <div id="alertBox" class="modal" role="alert" hidden>
+    <div class="mhead"><button type="button" class="mclose" aria-label="إغلاق"><i class="fa fa-times"></i></button><span class="mtitle fa fa-envelope-o">تنبيه</span></div>
+    <div class="abody"></div>
+  </div>
+
+  <script type="module" src="script.js?v=16"></script>
 </body>
 </html>

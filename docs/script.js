@@ -1,6 +1,6 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getDatabase, ref, push, set, remove, onValue, onDisconnect, onChildAdded, onChildRemoved, query, limitToLast, serverTimestamp }
+import { getDatabase, ref, push, set, get, remove, onValue, onDisconnect, onChildAdded, onChildRemoved, query, limitToLast, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 import { forceWebSockets } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
@@ -121,6 +121,11 @@ function ytCard(id) {
   return button;
 }
 
+// صورة مشاركة: data URL صغيرة بصيغة صورة فقط
+const IMG_RE = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/;
+const IMG_MAX = 60000;
+const safeImage = (v) => (typeof v === 'string' && v.length <= IMG_MAX && IMG_RE.test(v) ? v : '');
+
 // ---------- صف رسالة واحد: الغرف والحائط والخاص والتعليقات ----------
 function addRow(box, msg, key, opts = {}) {
   if (!msg || typeof msg !== 'object') return null;
@@ -132,19 +137,32 @@ function addRow(box, msg, key, opts = {}) {
   row.appendChild(el('div', 'pic'));
   const body = el('div', 'body');
   const head = el('div', 'head');
+  const hl = el('div', 'hl');
+  const hr = el('div', 'hr');
+  hr.appendChild(el('span', 'hs'));
   const user = el('div', 'user', String(msg.user || ''));
   if (safeColor(msg.c)) user.style.color = msg.c;
   if (safeColor(msg.b)) user.style.backgroundColor = msg.b;
-  head.appendChild(user);
+  hl.appendChild(user);
+  head.append(hl, hr);
   const ts = Number(msg.timestamp);
-  if (ts) { const t = el('div', 'time', relTime(ts)); head.appendChild(t); times.push({ el: t, ts }); }
+  if (ts) { const t = el('span', 'time', relTime(ts)); hr.appendChild(t); times.push({ el: t, ts }); }
   const text = el('div', 'text');
   if (safeColor(msg.t)) text.style.color = msg.t;
   const raw = String(msg.text || '');
   const yt = opts.youtube ? ytInText(raw) : null;
   const rest = yt ? raw.replace(yt.url, '').trim() : raw;
-  if (rest) text.appendChild(el('span', 'line', rest));
+  if (rest) text.appendChild(document.createTextNode(rest));
   if (yt) text.appendChild(ytCard(yt.id));
+  const shot = safeImage(msg.img);
+  if (shot) {
+    // قالب الأصل للصور: عرض حتى 100% وارتفاع حتى 160
+    const img = el('img', 'shot');
+    img.alt = '';
+    img.decoding = 'async';
+    img.src = shot;
+    text.appendChild(img);
+  }
   if (opts.acts) text.appendChild(opts.acts(key, row));
   body.append(head, text);
   row.appendChild(body);
@@ -163,6 +181,8 @@ let resolveSignedIn;
 const signedIn = new Promise((resolve) => { resolveSignedIn = resolve; });
 // القواعد الجديدة: قراءة roomlist لا تنجح إلا بعد نشرها
 let v2 = false;
+// ميزات القواعد الأحدث (الصور، التنبيه، الإعجاب بالعضو): قراءة caps لا تنجح إلا بعد نشرها
+let v3 = false;
 let resolveProbe;
 const probed = new Promise((resolve) => { resolveProbe = resolve; });
 setTimeout(() => resolveProbe(), 8000);
@@ -175,6 +195,7 @@ let userRooms = [];
     const { user } = await signInAnonymously(getAuth(app));
     myUid = user.uid;
     resolveSignedIn();
+    get(ref(db, 'caps')).then(() => { v3 = true; showV3(); }, () => { v3 = false; });
   } catch (err) {
     console.error(err);
     $('loginstat').textContent = 'غير متصل';
@@ -207,6 +228,15 @@ let userRooms = [];
   }, (err) => console.error(err));
 })();
 
+// ما يحتاج القواعد الأحدث يظهر بعد نشرها فقط، وإلا يبقى مخفيًا
+function showV3() {
+  document.body.classList.toggle('v3', v3);
+  document.querySelectorAll('.share').forEach((b) => { b.hidden = !v3; });
+  $('pfAlert').hidden = !v3;
+  $('pfLike').hidden = !v3;
+  if (v3 && myUid && username) startAlerts();
+}
+
 // ما يحتاج القواعد الجديدة يظهر بعد نشرها فقط
 function showV2() {
   $('newRoom').hidden = !v2;
@@ -220,6 +250,10 @@ $('loginForm').addEventListener('submit', async (e) => {
   const name = $('username').value.replace(/\s+/g, ' ').trim().slice(0, 20);
   if (!name || username) return;
   username = name;
+  // كالأصل بعد الدخول: بلا تكبير بالأصابع، عرض 400 على الجوال (وعرض النافذة من 600 فأكثر)،
+  // والكيبورد يقلّص الصفحة فيبقى صندوق الكتابة ظاهرًا
+  document.querySelector('meta[name=viewport]').content =
+    `user-scalable=0, width=${innerWidth >= 600 ? innerWidth : 400}, interactive-widget=resizes-content`;
   document.body.classList.remove('login-page');
   $('chat-room').style.display = 'flex';
   openRoom('general');
@@ -228,6 +262,7 @@ $('loginForm').addEventListener('submit', async (e) => {
   startPresence();
   startWall();
   startPrivate();
+  if (v3) startAlerts();
 });
 
 // ---------- المتصلون ----------
@@ -274,20 +309,23 @@ function countryName(cc) {
   try { return countryNames.of(cc.toUpperCase()) || ''; } catch { return ''; }
 }
 function userRow(uid, u, onClick, { flag = true, hash = false } = {}) {
+  // نفس بناء صف الأصل: di1 (الحالة، الصورة، di2: الاسم والرسالة) ثم di3 (العلم ورقم الغرفة)
   const row = el(onClick ? 'button' : 'div', 'urow');
   if (onClick) { row.type = 'button'; row.addEventListener('click', onClick); }
+  const di1 = el('span', 'di1');
   const stat = el('span', 'ustat');
   if (Number(u.s) === 3) stat.classList.add('idle');
   const di2 = el('span', 'di2');
-  const line = el('span', 'uname');
-  line.style.display = 'block';
+  const line = el('span', 'uline');
+  const holder = el('span', 'uname');
   const name = el('span', '', String(u.name || ''));
   if (safeColor(u.c)) name.style.color = u.c;
   if (safeColor(u.b)) name.style.backgroundColor = u.b;
-  line.appendChild(name);
+  holder.appendChild(name);
+  line.appendChild(holder);
   const msg = el('span', 'umsg', typeof u.m === 'string' ? u.m.slice(0, 100) : '');
-  msg.style.display = 'block';
   di2.append(line, msg);
+  di1.append(stat, el('span', 'pic'), di2);
   const di3 = el('span', 'di3');
   if (flag) {
     const img = el('img', 'flag');
@@ -296,7 +334,7 @@ function userRow(uid, u, onClick, { flag = true, hash = false } = {}) {
     di3.appendChild(img);
   }
   if (hash) di3.appendChild(el('span', 'uhash', roomNo(u)));
-  row.append(stat, el('span', 'pic'), di2, di3);
+  row.append(di1, di3);
   return row;
 }
 
@@ -336,11 +374,12 @@ function openProfile(uid, u) {
   $('pfRoomName').textContent = at ? `${String(at.title).slice(0, 40)} ( ${roomCount(at.id)} )` : '';
   $('pfMsg').textContent = typeof u.m === 'string' ? u.m.slice(0, 100) : '';
   $('pfIgnore').textContent = ignored.has(uid) ? 'إلغاء التجاهل' : 'تجاهل';
+  watchProfileLikes(uid);
   $('profile').showModal();
 }
 $('profile').addEventListener('click', (e) => {
   // الضغط على الخلفية أو زر الإغلاق
-  if (e.target === $('profile') || e.target.closest('header button')) $('profile').close();
+  if (e.target === $('profile') || e.target.classList.contains('mdlg') || e.target.closest('.mclose')) $('profile').close();
 });
 $('pfPrivate').addEventListener('click', () => {
   $('profile').close();
@@ -352,6 +391,52 @@ $('pfRoom').addEventListener('click', () => {
   $('profile').close();
   joinRoom(profileRoom);
 });
+// الإعجاب بالعضو: مرة واحدة لكل زائر، والعدد كالأصل 56,988 أو 10.0M
+let stopProfileLikes = null;
+let profileLikes = {};
+const likeCount = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n.toLocaleString('en-US'));
+function watchProfileLikes(uid) {
+  if (stopProfileLikes) stopProfileLikes();
+  stopProfileLikes = null;
+  profileLikes = {};
+  $('pfLike').textContent = '0';
+  if (!v3) return;
+  stopProfileLikes = onValue(ref(db, `likes/${uid}`), (snap) => {
+    profileLikes = snap.val() || {};
+    $('pfLike').textContent = likeCount(Object.keys(profileLikes).length);
+    $('pfLike').setAttribute('aria-pressed', String(Boolean(myUid && profileLikes[myUid])));
+  }, (err) => console.error(err));
+}
+$('profile').addEventListener('close', () => { if (stopProfileLikes) stopProfileLikes(); stopProfileLikes = null; });
+$('pfLike').addEventListener('click', () => {
+  if (!v3 || !myUid || !profileUid || profileUid === myUid || profileLikes[myUid]) return;
+  set(ref(db, `likes/${profileUid}/${myUid}`), true).catch(console.error);
+});
+// التنبيه: يصل للعضو نافذة صغيرة ثم يُحذف من صندوقه
+const alertSent = new Map();
+$('pfAlert').addEventListener('click', () => {
+  if (!v3 || !myUid || !profileUid || profileUid === myUid || !username) return;
+  const last = alertSent.get(profileUid) || 0;
+  if (Date.now() - last < 10000) return;
+  alertSent.set(profileUid, Date.now());
+  push(ref(db, `alerts/${profileUid}`), { uid: myUid, user: username, timestamp: serverTimestamp() })
+    .then(() => $('profile').close())
+    .catch((err) => { console.error(err); alertSent.delete(profileUid); alert('لم يُرسل التنبيه'); });
+});
+let alertsOn = false;
+function startAlerts() {
+  if (alertsOn || !myUid) return;
+  alertsOn = true;
+  onChildAdded(ref(db, `alerts/${myUid}`), (snap) => {
+    const a = snap.val();
+    remove(snap.ref).catch(console.error);
+    if (!a || typeof a !== 'object' || prefs.noAlerts || isIgnored({ uid: a.uid, name: a.user })) return;
+    const box = $('alertBox');
+    box.querySelector('.abody').textContent = `${String(a.user || '').slice(0, 20)} أرسل لك تنبيهًا`;
+    box.hidden = false;
+  }, (err) => console.error(err));
+}
+$('alertBox').querySelector('.mclose').addEventListener('click', () => { $('alertBox').hidden = true; });
 $('pfIgnore').addEventListener('click', () => {
   if (ignored.has(profileUid)) ignored.delete(profileUid);
   else ignored.set(profileUid, profileName);
@@ -402,6 +487,8 @@ function joinRoom(r) {
 
 function drawRooms() {
   const list = $('rooms');
+  // كالأصل: عنوان الزر «غرف الدردشه: العدد» وتنسخه اللوحة عند فتحها
+  $('roomsNav').title = `غرف الدردشه: ${allRooms().length}`;
   list.replaceChildren(...allRooms().map((r, i) => {
     const max = Math.min(1000, Math.max(2, Number(r.max) || 40));
     const count = roomCount(r.id);
@@ -457,6 +544,17 @@ $('roomForm').addEventListener('submit', (e) => {
     alert('لم تُنشأ الغرفة');
   });
 });
+
+// كالأصل: إذا قصُر الارتفاع (ظهور الكيبورد) تنزل الرسائل إلى آخرها
+if (window.visualViewport) {
+  let lastHeight = visualViewport.height;
+  visualViewport.addEventListener('resize', () => {
+    const h = visualViewport.height;
+    if (h >= lastHeight) { lastHeight = h; return; }
+    lastHeight = h;
+    requestAnimationFrame(() => { const box = $('messages'); box.scrollTop = box.scrollHeight; });
+  });
+}
 
 // ---------- إرسال رسالة الغرفة ----------
 function sendMessage() {
@@ -517,8 +615,12 @@ function place(popup, x, y) {
   popup.style.top = Math.max(0, Math.min(y, innerHeight - h)) + 'px';
 }
 
+// حاوية داخلية بعرض 300 كالأصل
+const emoInner = el('div', 'einner');
+emojis.appendChild(emoInner);
 EMOJIS.forEach((emoji) => {
-  const button = el('button', '', emoji);
+  const button = el('button');
+  button.appendChild(el('span', '', emoji));
   button.type = 'button';
   button.addEventListener('click', () => {
     const box = emojiTarget;
@@ -528,7 +630,7 @@ EMOJIS.forEach((emoji) => {
     if (value.length - (selectionEnd - selectionStart) + emoji.length > box.maxLength) return;
     box.setRangeText(emoji, selectionStart, selectionEnd, 'end');
   });
-  emojis.appendChild(button);
+  emoInner.appendChild(button);
 });
 document.querySelectorAll('.emobtn').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -599,7 +701,14 @@ function showPanel(id) {
   const panel = $(id);
   if (panel.open) return;
   if (id === 'settingsPanel') fillSettings();
+  const navButton = document.querySelector(`#nav button[data-panel=${id}]`);
+  if (navButton && navButton.title) panel.querySelector('.title').textContent = navButton.title;
+  // كالأصل: فتح المتواجدين أو الغرف يمسح البحث
+  if (id === 'usersPanel' || id === 'roomsPanel') {
+    document.querySelectorAll('.search').forEach((input) => { input.value = ''; filterList(input.dataset.list); });
+  }
   panel.show();
+  if (id === 'settingsPanel') startPing();
   if (id === 'privatePanel') drawPeers();
   if (id === 'wallPanel') { wallUnread = 0; showWallCount(); }
   const list = panel.querySelector('.list:not([hidden])');
@@ -615,8 +724,8 @@ document.querySelectorAll('#nav button').forEach((button) => {
 document.querySelectorAll('.panel .close').forEach((button) => {
   button.addEventListener('click', () => button.closest('.panel').close(''));
 });
-document.querySelectorAll('.modal .mclose').forEach((button) => {
-  button.addEventListener('click', () => button.closest('.modal').close());
+document.querySelectorAll('dialog.modal .mclose').forEach((button) => {
+  button.addEventListener('click', () => button.closest('dialog').close());
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') document.querySelectorAll('.panel[open], #replyBox[open]').forEach((p) => p.close(''));
@@ -625,13 +734,11 @@ document.addEventListener('keydown', (e) => {
 $('messages').addEventListener('click', () => document.querySelectorAll('.panel[open]').forEach((p) => p.close('')));
 // التعليقات تُغلق بأي ضغطة خارجها، وإنشاء الغرفة بالضغط على الخلفية
 document.addEventListener('pointerdown', (e) => {
-  if ($('replyBox').open && !e.target.closest('#replyBox, .popup')) $('replyBox').close();
+  if ($('replyBox').open && !e.target.closest('#replyBox .mcontent, .popup')) $('replyBox').close();
 });
 $('roomMaker').addEventListener('click', (e) => {
-  const box = $('roomMaker');
-  if (e.target !== box) return;
-  const r = box.getBoundingClientRect();
-  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) box.close();
+  // الضغط خارج المحتوى (على الغلاف) يغلق كالأصل
+  if (!e.target.closest('.mcontent')) $('roomMaker').close();
 });
 
 // البحث في المتواجدين والغرف (رقم الغرفة #06 أيضًا)
@@ -643,6 +750,8 @@ function filterList(id) {
 }
 document.querySelectorAll('.search').forEach((input) => {
   input.addEventListener('input', () => filterList(input.dataset.list));
+  // البحث سطر واحد: Enter لا يضيف سطرًا
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
 });
 
 // ---------- الإعدادات ----------
@@ -671,6 +780,27 @@ $('saveSettings').addEventListener('click', () => {
   writePresence();
   $('settingsPanel').close('');
 });
+// سرعة الاتصال: زمن طلب حقيقي للخادم، منعّم كالأصل (0.6 قديم + 0.4 جديد) وبألوانه
+let smoothPing = 0;
+let pingTimer = 0;
+async function measurePing() {
+  if (!myUid) return;
+  const t0 = performance.now();
+  // مسار مقروء بلا مستمع عليه، فيذهب الطلب إلى الخادم فعلًا ولا يُرد من الذاكرة
+  try { await get(ref(db, 'wallReplies/-ping')); } catch { return; }
+  const ms = performance.now() - t0;
+  smoothPing = smoothPing ? smoothPing * 0.6 + ms * 0.4 : ms;
+  const v = Math.round(smoothPing);
+  const ping = $('ping');
+  ping.textContent = v + 'ms';
+  ping.style.color = v < 60 ? 'blue' : v < 180 ? 'green' : v < 240 ? 'orange' : 'red';
+}
+function startPing() {
+  clearInterval(pingTimer);
+  measurePing();
+  pingTimer = setInterval(() => { if ($('settingsPanel').open) measurePing(); else clearInterval(pingTimer); }, 5000);
+}
+$('ping').addEventListener('click', measurePing);
 $('zoom').addEventListener('change', () => { prefs.zoom = $('zoom').value; savePrefs(); applyZoom(); });
 document.querySelectorAll('.toggle').forEach((t) => {
   t.addEventListener('click', () => {
@@ -686,8 +816,11 @@ document.querySelectorAll('.toggle').forEach((t) => {
 const wallRef = ref(db, 'wall');
 let wallUnread = 0;
 let likes = {};
+// كالأصل: عدّاد المنشورات الجديدة وبرتقالي الزر ما دام الحائط مغلقًا، ويُصفَّر عند فتحه
 function showWallCount() {
-  $('wallCount').textContent = wallUnread && !prefs.noWall ? wallUnread : '';
+  const n = prefs.noWall ? 0 : wallUnread;
+  $('wallCount').textContent = n ? String(n) : '';
+  document.querySelector('#nav button[data-panel=wallPanel]').classList.toggle('alert', n > 0);
 }
 // زرا الإعجاب والتعليق: 28×21
 function wallActs(key) {
@@ -725,7 +858,8 @@ function startWall() {
     const m = snap.val();
     wallPosts[snap.key] = m;
     addRow(box, m, snap.key, { youtube: true, acts: wallActs });
-    if (m && m.uid !== myUid && Number(m.timestamp) > joined - 5000 && !$('wallPanel').open) { wallUnread += 1; showWallCount(); }
+    // كل منشور جديد (حتى منشوري) يصل والحائط مغلق يُعدّ، كالأصل
+    if (m && Number(m.timestamp) > joined - 5000 && !$('wallPanel').open) { wallUnread += 1; showWallCount(); }
   }, (err) => console.error(err));
   onChildRemoved(q, (snap) => removeRow(box, snap.key));
   if (v2) {
@@ -735,8 +869,9 @@ function startWall() {
     }, (err) => console.error(err));
   }
 }
-function postWall(text) {
+function postWall(text, img) {
   const post = { uid: myUid, user: username, text, timestamp: serverTimestamp() };
+  if (img) post.img = img;
   if (v2) Object.assign(post, myStyle());
   return push(wallRef, post);
 }
@@ -977,6 +1112,13 @@ function startPrivate() {
   });
 }
 
+function sendPrivate(text, img) {
+  const m = { uid: myUid, to: peer, user: username, text, timestamp: serverTimestamp() };
+  if (img) m.img = img;
+  if (v2) Object.assign(m, myStyle());
+  // يُرسل للمستقبل أولًا، ولا تُحفظ نسختي إلا إذا نجح
+  return push(ref(db, `private/${m.to}`), m).then(() => push(ref(db, `private/${myUid}`), m));
+}
 $('privateForm').addEventListener('submit', (e) => {
   e.preventDefault();
   hidePopups();
@@ -984,14 +1126,60 @@ $('privateForm').addEventListener('submit', (e) => {
   const text = input.value.replace(/[\r\n]+/g, ' ').trim().slice(0, 1000);
   if (!text || !peer || !myUid) return;
   input.value = '';
-  const m = { uid: myUid, to: peer, user: username, text, timestamp: serverTimestamp() };
-  if (v2) Object.assign(m, myStyle());
-  // يُرسل للمستقبل أولًا، ولا تُحفظ نسختي إلا إذا نجح
-  push(ref(db, `private/${m.to}`), m)
-    .then(() => push(ref(db, `private/${myUid}`), m))
-    .catch((err) => {
-      console.error(err);
-      input.value = text;
-      alert('لم تُرسل الرسالة');
+  sendPrivate(text).catch((err) => {
+    console.error(err);
+    input.value = text;
+    alert('لم تُرسل الرسالة');
+  });
+});
+
+// ---------- مشاركة صورة في الحائط والخاص: تصغير على الجهاز إلى data URL صغيرة ----------
+let shareTarget = null;
+async function shrinkImage(file) {
+  if (!file || !/^image\//.test(file.type) || file.size > 20e6) return '';
+  let src;
+  try { src = await createImageBitmap(file); } catch {
+    src = await new Promise((resolve) => {
+      const url = URL.createObjectURL(file);
+      const im = new Image();
+      im.onload = () => { URL.revokeObjectURL(url); resolve(im); };
+      im.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+      im.src = url;
     });
+  }
+  if (!src || !src.width || !src.height) return '';
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  for (const side of [480, 360, 260, 180, 120]) {
+    const k = Math.min(1, side / Math.max(src.width, src.height));
+    canvas.width = Math.max(1, Math.round(src.width * k));
+    canvas.height = Math.max(1, Math.round(src.height * k));
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+    for (const q of [0.72, 0.55, 0.4]) {
+      let url = canvas.toDataURL('image/webp', q);
+      if (!url.startsWith('data:image/webp')) url = canvas.toDataURL('image/jpeg', q);
+      if (url.length <= IMG_MAX && IMG_RE.test(url)) return url;
+    }
+  }
+  return '';
+}
+document.querySelectorAll('.share').forEach((button) => {
+  button.addEventListener('click', () => {
+    if (!v3 || !myUid) return;
+    hidePopups();
+    shareTarget = button.dataset.box;
+    $('shareFile').value = '';
+    $('shareFile').click();
+  });
+});
+$('shareFile').addEventListener('change', async () => {
+  const file = $('shareFile').files[0];
+  const target = shareTarget;
+  if (!file || !v3 || !myUid) return;
+  const img = await shrinkImage(file);
+  if (!img) { alert('تعذر تجهيز الصورة'); return; }
+  const done = target === 'private' ? (peer ? sendPrivate('', img) : null) : postWall('', img);
+  if (done) done.catch((err) => { console.error(err); alert('لم تُرسل الصورة'); });
 });

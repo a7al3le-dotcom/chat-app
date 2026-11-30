@@ -1,6 +1,13 @@
 /* القيم مقيسة من غرفة al3nood.net (929×861 و390×844) */
 * { box-sizing: border-box; }
+/* كالأصل: الصفحة بحجم النافذة تمامًا بلا تمرير */
+html { width: 100vw; height: 100vh; overflow: hidden; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
+/* كالأصل (bootstrap): الصور والأزرار (.btn) في منتصف السطر */
+img, .btn-like, #pfRoom, .pbtn, #pmWin .pexpand, #pmWin .pmin, .pmshare, .emobtn, .send, .swatch, .make, #pmWin .puser .ustat, #pmWin .puser .pic, .cc .ustat, #leave, .composer .tool, #refresh, .save, .lpane button, .urow .ustat, .acts button, .profile .avatar, #zoom { vertical-align: middle; }
+/* كالأصل: كل div معزول الاتجاه (وما يقابل div في الأصل عندنا) */
+div, .urow, .di1, .di2, .uline, .umsg, .di3, .urow .pic, .room, .room .hash, .room .thumb, .room .info, .room .line, .room .st, .room .about, .swatch, .lbl { unicode-bidi: isolate; }
+.msg .user, .profile .avatar { unicode-bidi: normal; }
 
 body {
   --z: 1;
@@ -11,97 +18,81 @@ body {
   line-height: 1.3;
   background: #fafafa;
   direction: ltr;
-  text-align: left;
 }
 
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 /* أيقونات Font Awesome 4.5 كما في الغرفة: الأيقونة 0.92 من خط عنصرها (13.98 داخل 15.2) */
-.fa { font: bold 15.2px/19.76px FontAwesome, serif; }
-.fa::before { font-size: .92em; }
-/* فراغ الأصل بين الأيقونة والنص في هذه الأزرار */
-.ltab::before, #newRoom::before, .cc .del::before, .make .fa::before { margin-right: .2em; }
+.fa { font: bold 15.2px/19.76px FontAwesome, serif; text-align: left; }
+/* قاعدة الأصل: الأيقونة صندوق inline-block بعرض 1em وفي وسطه، بحجم 92% وسطر 1.3 */
+.fa::before { display: inline-block; width: 1em; min-width: 1em; font-size: 92%; line-height: 1.3; text-align: center; }
 
-/* شاشة الدخول: عمود 390 على خلفية #40404f */
+/* شاشة الدخول (بناء الأصل وقيمه): خلفية #40404f، حاوية .dad حتى 394، والعمود 390 عائم يمينًا */
 body.login-page { background: #40404f; }
+html, body { height: 100%; }
+.dad { display: block; width: 100%; max-width: 394px; height: 100%; max-height: 100%; margin: 0 auto; padding: 0; background: #733e4c; }
+body:not(.login-page) .dad { display: none; }
 #login {
   display: flex;
   flex-direction: column;
-  width: 390px;
-  max-width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  margin: 0 auto;
+  float: right;
+  width: 100%;
+  max-width: 390px;
+  height: 100%;
+  min-height: 100%;
+  margin-left: -4px;
+  overflow: hidden auto;
+  overflow-wrap: break-word;
   border: 1px solid #000;
   background: #fafafa;
-  /* شريط 4 بلون الرأس يسار العمود كالأصل (حاوية 394 خلف عمود 390) */
-  box-shadow: -4px 0 0 #733e4c;
 }
-/* في الغرفة يبدأ العمود بعد المنتصف بـ2 */
-@media (min-width: 394px) { #login { position: relative; left: 2px; } }
-body:not(.login-page) #login { display: none; }
-.lhead { display: flex; flex: 0 0 44px; padding: 6px; background: #733e4c; color: #fff; }
-.ltitle { flex: 1; min-width: 0; overflow: hidden; line-height: 32px; text-overflow: ellipsis; white-space: nowrap; }
-#refresh { flex: 0 0 39px; height: 34px; margin-top: -2px; padding: 6px 12px; border: 1px solid #4cae4c; border-radius: 1px; background: #5cb85c; color: #fff; }
-.ltabs { flex: 0 0 44px; padding-top: 0; border-bottom: 1px solid #ddd; background: #fff; }
-.ltab { display: inline-block; height: 41.75px; margin: 0 2px -1px 0; padding: 10px 6px; border: 1px solid #ddd; border-bottom-color: #fff; border-radius: 4px 4px 0 0; background: #fff; color: #555; text-align: center; }
-.lpane { display: flex; align-items: flex-start; flex: 0 0 74px; min-height: 0; margin: 0; padding: 4px; }
-.lpane input { width: 206px; max-width: calc(100% - 48px); height: 33px; margin: 33px 0 0; padding: 5px; border: 1px solid #000; border-radius: 2px; background: #fff; }
-.lpane button { height: 31.75px; margin: 35.7px 0 0 3.8px; padding: 5px; border: 1px solid #2e6da4; border-radius: 1px; background: #733e4c; color: #fff; }
-.lbar { display: flex; flex: 0 0 25px; background: #733e4c; }
-.lstat, .lcount { height: 25px; padding: 3.04px 9.12px 4.56px; border-radius: 1px; background: #5cb85c; color: #fff; text-align: center; }
-.lstat { flex: 0 0 120px; }
+.ltop { display: block; }
+.lhead { display: flex; float: left; width: 100%; padding: 6px; background: #733e4c; color: #fff; text-align: left; cursor: pointer; }
+.lbrand { display: flex; flex: 1 1 auto; min-width: 0; color: #fff; }
+/* مكان شعار الأصل 32×32 بأيقونة محايدة من موقعنا */
+.llogo { display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 32px; height: 32px; margin-right: 2px; overflow: hidden; background: #fff; color: #733e4c; }
+.llogo::before { font-size: 20px; }
+.ltitle { display: inline-block; flex-grow: 1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#refresh { flex: 0 0 auto; width: 39px; height: 34px; margin-top: -2px; padding: 6px 12px; border: 1px solid #4cae4c; border-radius: 1px; background: #5cb85c; color: #fff; }
+.ltabs { display: block; float: left; width: 100%; height: 44px; margin: 0; border-bottom: 1px solid #ddd; background: #fff; }
+.ltabli { position: relative; display: block; float: left; margin-bottom: -1px; }
+.ltab { position: relative; display: block; margin-right: 2px; padding: 10px 6px; border: 1px solid #ddd; border-bottom-color: transparent; border-radius: 4px 4px 0 0; background: #fff; color: #555; text-align: center; cursor: default; }
+.lpanes { display: block; float: left; width: 100%; height: 74px; }
+.lpane { display: block; width: 100%; margin: 0; padding: 4px; }
+.lpane input { width: 206px; height: 33px; margin: 33px 0 0; padding: 5px; border: 1px solid #000; border-radius: 2px; background: #fff; vertical-align: baseline; }
+.lpane button { margin: 1px 0 0; padding: 5px; border: 1px solid #2e6da4; border-radius: 1px; background: #733e4c; color: #fff; white-space: nowrap; vertical-align: middle; }
+.lbar { display: block; float: left; width: 100%; height: 25px; padding: 0; background: #733e4c; font-size: 13.68px; line-height: 17.784px; }
+.lstat, .lcount { display: block; height: 25px; padding: 3.04px 9.12px 4.56px; color: #fff; font-size: 15.2px; line-height: 19.76px; white-space: nowrap; }
+.lstat { float: left; min-width: 120px; margin: 0; border-radius: 1px; background: #5cb85c; text-align: center; }
 .lstat.off { background: #d9534f; }
-/* مكانه في الأصل بعد روابط الموقع (غير منسوخة): ينتهي قبل الحافة اليمنى بـ156.4 */
-.lcount { margin: 0 156.4px 0 auto; border-radius: 0; }
+/* مكان روابط الأصل (غير منسوخة) فارغ بنفس عرضها 156.4 فيبقى العدّاد في موضعه */
+.lgap { display: block; float: right; width: 156.4px; height: 25px; }
+.lcount { float: right; min-width: 52px; margin: 0 0 5px; border-radius: 0; background: #5cb85c; }
 #lonline { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; padding-left: 1px; outline: 1px solid lightgrey; background: #fafafa; }
 #lonline .ustat { display: none; }
 /* شريط التذييل 22 (بعنوان موقعنا بدل حقوق الأصل) */
-.lfoot { flex: 0 0 22px; height: 22px; padding: 2px; overflow: hidden; border: 1px solid #f4f4f4; background: #fff; color: #677889; font-size: 13px; line-height: 16.9px; text-align: center; white-space: nowrap; }
+.lfoot { display: block; height: 22px; padding: 2px; overflow: hidden; border: 1px solid #f4f4f4; background: #fff; color: #677889; font-size: 13px; line-height: 16.9px; white-space: nowrap; }
 
-#chat-room { flex-direction: column; height: 100vh; height: 100dvh; }
+#chat-room { flex-direction: column; float: right; width: 100%; height: 100vh; height: 100dvh; }
 
-#messages { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding-bottom: 2px; font-size: calc(15.2px * var(--z)); }
+#messages { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding-bottom: 2px; background: #fafafa; font-size: calc(15.2px * var(--z)); }
 
-/* صف الرسالة: 48، صورة 54×48 */
-.msg { display: flex; min-height: 48px; margin: 1px 1px 0; outline: 1px solid lavender; }
-/* الصورة 64×64 بحجمها الطبيعي في وسط الصندوق كالأصل: الصف الطويل يكشف منها حتى 62 ولا يمطّها */
+/* صف الرسالة كالأصل (.uzr.d-flex.mm): عرض 100% وهوامش 1 1 0، ونص LTR معزول بمحاذاة البداية */
+.msg { display: flex; width: 100%; min-height: 48px; margin: 1px 1px 0; padding: 0; outline: 1px solid lavender; unicode-bidi: isolate; }
 .pic {
   flex: 0 0 54px;
   height: 48px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ccc'/%3E%3Ccircle cx='32' cy='25' r='11' fill='%23fff'/%3E%3Cpath d='M11 56c1-13 10-18 21-18s20 5 21 18z' fill='%23fff'/%3E%3C/svg%3E") center / 64px 64px no-repeat;
 }
 .msg .pic { height: auto; min-height: 48px; max-height: 62px; }
-.msg .body { flex: 1 1 auto; min-width: 0; padding: 1px 0 0 1px; }
+.msg .body { flex: 1 1 auto; min-width: 0; padding: 1px 0 0 1px; overflow: hidden auto; overflow-wrap: break-word; }
+/* الرأس: نصف للاسم ونصف ينتهي بالوقت، كل منهما flex-grow كالأصل */
 .msg .head { display: flex; height: 21px; }
-.msg .user {
-  min-width: 0;
-  margin-left: 1px;
-  padding: 1px 4px;
-  overflow: hidden;
-  border-radius: 2px;
-  line-height: 19px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  unicode-bidi: isolate;
-}
-.msg .time {
-  flex: 0 0 auto;
-  margin: 0 4px 0 auto;
-  padding: 0 2px;
-  color: grey;
-  font-size: 12.16px;
-  line-height: 15.808px;
-  unicode-bidi: isolate;
-}
-.msg .text {
-  padding: 0 1px 1px 5px;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-  unicode-bidi: plaintext;
-  text-align: left;
-}
-.msg .text .line { unicode-bidi: plaintext; }
+.msg .hl, .msg .hr { display: flex; flex-grow: 1; min-width: 0; }
+.msg .hs { flex-grow: 1; }
+.msg .user { display: block; max-width: 100%; margin-left: 1px; padding: 1px 4px; overflow: hidden; border-radius: 2px; text-overflow: ellipsis; white-space: nowrap; }
+.msg .time { display: block; margin-right: 4px; padding: 0 2px; color: grey; font-size: 12.16px; line-height: 15.808px; text-align: end; }
+.msg .text { width: 100%; padding: 0 1px 1px 5px; overflow: hidden auto; overflow-wrap: break-word; line-height: 1.35; unicode-bidi: isolate; }
 
 /* زر مقطع يوتيوب داخل الرسالة: 200×72، والمشغل 340×180 */
 .ytb {
@@ -143,6 +134,7 @@ body:not(.login-page) #login { display: none; }
 /* شريط الكتابة: 42 */
 .composer {
   display: flex;
+  float: left;
   align-items: flex-start;
   flex-shrink: 0;
   height: 42px;
@@ -175,6 +167,19 @@ body:not(.login-page) #login { display: none; }
   white-space: nowrap;
 }
 #replyForm .send { min-width: 37.4px; }
+/* زر الملف في الخاص: 41.2×32 كالأصل */
+.pmshare { flex: 0 0 auto; height: 32px; margin: 2px 3px 0 0; padding: 5px; border: 1px solid #2e6da4; border-radius: 2px; background: #733e4c; color: #fff; white-space: nowrap; }
+/* صورة مشاركة: قالب الأصل */
+.shot { display: block; max-width: 100%; max-height: 160px; min-height: 40px; background: #f0f0f0; object-fit: contain; }
+/* نافذة التنبيه الواصل */
+#alertBox { position: fixed; top: 30px; left: 50%; z-index: 100020; display: flex; flex-direction: column; width: 306px; max-width: calc(100% - 20px); margin: 0; overflow: hidden; border: 1px solid rgba(0, 0, 0, .2); border-radius: 6px; background: #fff; box-shadow: 0 5px 15px rgba(0, 0, 0, .5); transform: translateX(-50%); }
+#alertBox[hidden] { display: none; }
+#alertBox .abody { padding: 10px; background: #fafafa; text-align: center; unicode-bidi: plaintext; }
+/* عناصر شريط الكتابة عائمة يسارًا كالأصل (.fl)، والأزرار بلا التفاف (.btn) */
+.composer > * { float: left; }
+/* شريط كتابة الحائط وحده غير عائم في الأصل */
+#wallForm { float: none; }
+#leave, .composer .tool, .pmshare, .send { white-space: nowrap; }
 #leave {
   flex: 0 0 29.8px;
   height: 32px;
@@ -195,21 +200,27 @@ body:not(.login-page) #login { display: none; }
   background: #733e4c;
   color: #fff;
 }
-.emobtn { flex: 0 0 34px; width: 34px; min-width: 0; height: 34px; padding: 5px; overflow: hidden; border: 0; background: none; font-size: 18px; line-height: 24px; }
+/* مكان صورة الإيموجي في الأصل 34×34 (عنصر img بخط 15.2)، والوجه من خط النظام بحجم 18 */
+.emobtn { flex: 0 0 34px; width: 34px; min-width: 0; height: 34px; padding: 5px; overflow: hidden; border: 0; background: none; text-align: start; }
+.emobtn .emo { display: block; font-size: 18px; line-height: 24px; text-align: center; }
 
 /* النوافذ الصغيرة: الإيموجي 317×310 والألوان 262×202 */
 .popup { position: fixed; z-index: 100010; border: 1px solid #000; background: #fafafa; }
-#emojis { width: 317px; height: 310px; overflow-y: auto; padding: 1px; }
-#emojis button { width: 24.5px; height: 24px; margin: 0; padding: 0; border: 0; background: none; font-size: 18px; line-height: 24px; vertical-align: top; }
+/* الإيموجي كالأصل: صندوق 317×310 يتمرر، وفيه حاوية 300 والعناصر 20 بهامش 2 */
+#emojis { width: max-content; height: 310px; overflow: hidden auto; scrollbar-gutter: stable; padding: 0; }
+#emojis .einner { width: 300px; background: #fafafa; overflow-wrap: break-word; }
+#emojis button { display: inline; width: 20.5px; height: 20px; margin: 2px; padding: 0; overflow: hidden; border: 0; background: none; font-size: 15.2px; line-height: 19.76px; text-align: start; vertical-align: baseline; }
+#emojis button span { display: block; font-size: 16px; line-height: 20px; text-align: center; }
 #palette { width: 262px; height: 202px; }
-#palette .cells { width: 260px; height: 200px; overflow: auto; font-size: 0; }
-#palette .cells button { display: inline-block; width: 40px; height: 40px; margin: 0; padding: 0; border: 0; vertical-align: top; }
+#palette .cells { width: 260px; height: 200px; overflow: hidden auto; overflow-wrap: break-word; line-height: 0; }
+#palette .cells button { display: inline-block; width: 40px; height: 40px; margin: 0; padding: 0; border: 0; font-size: 15.2px; line-height: 19.76px; text-align: start; vertical-align: baseline; unicode-bidi: isolate; }
 #palette .cells .none { background: #fff linear-gradient(135deg, transparent 47%, red 47%, red 53%, transparent 53%); }
 
 /* الشريط السفلي: 32.8، أزرار 19.4% بين 76 و86 */
-#nav { display: flex; flex-shrink: 0; height: 32.8px; margin-top: 1px; padding-left: 1px; background: #733e4c; }
+#nav { display: flex; float: left; flex-shrink: 0; height: 32.8px; margin-top: 1px; padding-left: 1px; background: #733e4c; }
 #nav button {
   flex: 0 0 auto;
+  float: left;
   width: 19.4%;
   min-width: 76px;
   max-width: 86px;
@@ -222,15 +233,15 @@ body:not(.login-page) #login { display: none; }
   background: #733e4c;
   color: #fff;
   line-height: 19.76px;
+  text-align: center;
   white-space: nowrap;
 }
-#nav button[data-panel=wallPanel] { color: orange; }
 #nav span { padding: 1px 4px; font-family: serif; }
 
 /* اللوحة الجانبية: عرض 100vw-104 بين 300 و340، فوق الشريط السفلي */
 .panel {
   position: fixed;
-  inset: 0 0 32.8px auto;
+  inset: 0 0 32.75px auto;
   z-index: 10;
   width: clamp(300px, calc(100vw - 104px), 340px);
   height: auto;
@@ -242,59 +253,70 @@ body:not(.login-page) #login { display: none; }
   background: #733e4c;
   color: #000;
 }
-.panel[open] { display: flex; flex-direction: column; }
-.panel header { position: relative; flex: 0 0 32px; }
-.panel .title { position: absolute; top: 3px; left: 3px; height: 27.3px; padding: 3.04px 10px 4.56px; color: #fff; }
+.panel[open] { display: block; unicode-bidi: isolate; }
+/* محتوى اللوحة موضوع تحت الرأس كالأصل (#users و#chats و#rooms و#wall و#settings) */
+.panel > .scroller, .panel > #peers, .panel > .wbox, .panel > .settings { position: absolute; top: 32px; right: 0; bottom: 0; left: 0; }
+.wbox { overflow: hidden auto; overflow-wrap: break-word; }
+.wcol { display: flex; flex-direction: column; height: 100%; }
+/* رأس اللوحة كالأصل: زر الإغلاق عائم يمينًا بهامش 1، والعنوان عائم يسارًا بهامش 3، والقائمة (موضوعة) تغطي أسفل الزر */
+.panel header { display: block; height: 0; }
+.panel .title { display: block; float: left; margin: 3px; padding: 3.04px 10px 4.56px; border-radius: 1px; color: #fff; text-align: center; white-space: nowrap; }
 .panel .close {
-  position: absolute;
-  top: 1px;
-  right: 1px;
-  z-index: 1;
-  width: 43.8px;
-  height: 33.8px;
+  display: block;
+  float: right;
+  margin: 1px;
   padding: 6px 12px;
   border: 1px solid #000;
   border-radius: 1px;
   background: #d9534f;
   color: #fff;
+  white-space: nowrap;
 }
 .list { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; background: #fafafa; }
 /* البحث وأدوات الغرف داخل القائمة نفسها فتتحرك معها كالأصل */
 .scroller .search { display: block; }
 .panel .list { font-size: calc(15.2px * var(--z)); }
+/* البحث كالأصل (textarea.tbox): نصه أسود على لون الرأس */
 .panel .search {
+  display: block;
   flex: 0 0 32px;
   width: 100%;
   height: 32px;
   margin: 0;
   padding: 6px 6px 6px 5px;
   border: 1px solid #000;
+  border-radius: 0;
   background: #733e4c;
-  color: #fff;
+  color: #000;
+  font-weight: bold;
+  white-space: pre-wrap;
+  overflow: hidden;
+  resize: none;
 }
 .panel .search::placeholder { color: #ddd; }
 .panel .composer { border-top: 0; }
 
 /* قائمة الخاص: زر حذف فوق الصف، والمحادثة غير المقروءة #ffc89d */
-.cc { position: relative; width: 99%; padding: 2px; }
-.cc .urow { width: 100%; }
-.cc.unread .urow { background: #ffc89d; }
-.cc .del { position: absolute; top: 21px; right: 4px; height: 26.6px; padding: 2.7px 8.2px 4.1px; border: 1px solid #000; border-radius: 1px; background: #d9534f; color: #fff; font-size: 13.68px; line-height: 17.784px; }
+.cc { width: 99%; padding: 2px; overflow: hidden auto; overflow-wrap: break-word; }
+/* كالأصل: .unread { background-color: #ffc89d !important } على صف القائمة كله */
+.cc.unread, .cc.unread .urow { background: #ffc89d; }
+.cc .del { display: block; float: right; height: 26.6px; margin: -30px 2px 0 0; white-space: nowrap; unicode-bidi: isolate; padding: 2.7px 8.2px 4.1px; border: 1px solid #000; border-radius: 1px; background: #d9534f; color: #fff; font-size: 13.68px; line-height: 17.784px; }
+/* البرتقالي فقط مع جديد لم يُفتح (الخاص والحائط)، ويزول عند الفتح كالأصل */
 #nav button.alert { color: orange; }
 
 /* نافذة الخاص (مقيسة من قالب #cw في الأصل عند 929×861) */
-#pmWin { position: fixed; top: 1px; left: 0; bottom: 46%; z-index: 60; display: flex; flex-direction: column; width: 99.8%; max-width: 500px; min-height: 190px; max-height: 500px; border: 1px solid #000; border-radius: 2px; background: lightslategray; }
+#pmWin { position: absolute; top: 1px; left: 0; bottom: 46%; z-index: 60; display: flex; flex-direction: column; width: 99.8%; max-width: 500px; min-height: 190px; max-height: 500px; border: 1px solid #000; border-radius: 2px; background: lightslategray; }
 #pmWin.big { bottom: 114px; }
-#pmWin .phead { display: flex; flex: 0 0 30px; height: 30px; background: #733e4c; }
-#pmWin .pico { flex: 0 0 38px; height: 26px; margin: 2px; padding: 3.04px 9.12px 4.56px; border: 1px solid #000; border-radius: 1px; color: #fff; }
-#pmWin .puser { display: flex; flex: 1 1 auto; min-width: 0; height: 24px; margin: 3px; overflow: hidden; }
-#pmWin .puser .ustat { flex: 0 0 4px; height: 22px; background: #4fdd79; }
+#pmWin .phead { display: flex; float: left; flex: 0 0 30px; height: 30px; background: #733e4c; }
+#pmWin .pico { float: left; white-space: nowrap; flex: 0 0 38px; height: 26px; margin: 2px; padding: 3.04px 9.12px 4.56px; border: 1px solid #000; border-radius: 1px; color: #fff; }
+#pmWin .puser { display: flex; float: left; white-space: nowrap; flex: 1 1 auto; min-width: 0; height: 24px; margin: 3px; overflow: hidden; }
+#pmWin .puser .ustat { float: left; white-space: nowrap; flex: 0 0 4px; height: 22px; background: #4fdd79; }
 #pmWin .puser .ustat.idle { background: #c8d5e6; }
-#pmWin .puser .pic { flex: 0 0 24px; width: 24px; height: 22px; background-size: cover; }
-#pmWin .pname { flex: 1 1 auto; min-width: 0; height: 24px; margin-left: 1px; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; }
-#pmWin .uhash { flex: 0 0 auto; height: 30px; padding: 2px; color: #fff; white-space: nowrap; }
+#pmWin .puser .pic { float: left; white-space: nowrap; flex: 0 0 24px; width: 24px; height: 22px; background-size: cover; }
+#pmWin .pname { flex: 1 1 auto; min-width: 0; height: 24px; margin-left: 1px; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#pmWin .uhash { flex: 0 0 auto; height: 30px; padding: 2px; color: #fff; }
 #pmWin .uhash:empty { display: none; }
-#pmWin .pexpand, #pmWin .pmin { flex: 0 0 auto; height: 30px; margin: 0; padding: 8px; overflow: hidden; border: 1px solid #000; border-radius: 1px; color: #fff; text-align: left; }
+#pmWin .pexpand, #pmWin .pmin { float: right; white-space: nowrap; flex: 0 0 auto; height: 30px; margin: 0; padding: 8px; overflow: hidden; border: 1px solid #000; border-radius: 1px; color: #fff; text-align: left; }
 #pmWin .pexpand { width: 39.6px; background: #5bc0de; }
 #pmWin .pmin { width: 35.3px; background: #d9534f; font-size: 12.16px; line-height: 15.808px; }
 #pmWin .list { flex: 1 1 auto; padding-bottom: 2px; font-size: calc(15.2px * var(--z)); }
@@ -302,36 +324,39 @@ body:not(.login-page) #login { display: none; }
 #privateForm .send { min-width: 37.4px; }
 
 /* أدوات الغرف: البحث + غرفه جديدة، 33.75 */
-.roomtools { display: flex; flex: 0 0 33.75px; background: #733e4c; }
+.roomtools { display: flex; float: left; flex: 0 1 auto; width: 100%; margin: 0; background: #733e4c; }
 .roomtools .search { flex: 1 1 auto; width: auto; min-width: 0; }
 .scroller .roomtools .search { display: block; }
-#newRoom { flex: 0 0 auto; height: 31.75px; margin: 1px; padding: 5px; border: 1px solid #000; border-radius: 1px; background: #5cb85c; color: #fff; white-space: nowrap; }
+#newRoom { flex: 0 0 auto; float: right; height: 31.75px; margin: 1px; padding: 5px; border: 1px solid #000; border-radius: 1px; background: #5cb85c; color: #fff; white-space: nowrap; }
 
-/* صف المتواجد: 48، شريط حالة 4، صورة 54، علم 20 */
+/* صف المتواجد بنفس بناء الأصل (.uzr.uhtml): di1 عائم بعرض 100% وحشوة يمنى 16، وdi3 عائم يمينًا بهامش -32 */
 .urow {
-  display: flex;
-  flex-shrink: 0;
+  display: block;
+  float: left;
   width: 100%;
-  min-height: 48px;
   margin: 1px 1px 0;
   padding: 0 1px 0 0;
   border: 0;
   outline: 1px solid lavender;
   background: #fafafa;
   color: #000;
+  font: inherit;
   text-align: left;
 }
-.urow .ustat { flex: 0 0 4px; background: #4fdd79; }
+.urow .di1 { display: flex; float: left; width: 100%; padding-right: 16px; }
+.urow .ustat { flex: 0 0 auto; width: 4px; min-height: 100%; max-height: 62px; background: #4fdd79; }
 .urow .ustat.idle { background: #c8d5e6; }
-.urow .pic { align-self: flex-start; }
-#lonline .urow .pic { flex-basis: 56px; }
-.urow .di2 { flex: 1 1 auto; min-width: 0; margin-right: -4px; padding: 0 3px; }
-.urow .uname { height: 21px; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.urow .uname span { padding: 1px 0 0; border-radius: 2px; unicode-bidi: plaintext; }
-.urow .umsg { padding: 1px; color: #888; font-size: 13.68px; line-height: 18.468px; overflow-wrap: anywhere; unicode-bidi: plaintext; }
-.urow .di3 { display: flex; flex-direction: column; flex: 0 0 auto; }
-.urow .flag { flex: 0 0 20px; width: 20px; height: 20px; }
-.urow .uhash { color: grey; font-size: 10.64px; line-height: 13.832px; white-space: nowrap; }
+.urow .pic { flex: 0 1 auto; width: 54px; min-width: 54px; height: auto; min-height: 48px; max-height: 62px; }
+/* في قائمة الغلاف عرض الصورة 56 (ينكمش إلى 54 مع الاسم الطويل) كالأصل */
+#lonline .urow .pic { width: 56px; }
+.urow .di2 { flex-grow: 1; min-width: 0; padding: 0 3px; overflow: hidden auto; overflow-wrap: break-word; }
+.urow .uline { display: flex; width: 100%; max-width: 100%; height: 21px; margin-top: 1px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.urow .uname { flex-grow: 1; min-width: 0; }
+.urow .uname span { max-width: 100%; padding-top: 1px; border-radius: 2px; }
+.urow .umsg { display: block; padding: 1px; color: #888; font-size: 13.68px; line-height: 1.35; text-align: left; }
+.urow .di3 { display: flex; flex-direction: column; float: right; margin-left: -32px; }
+.urow .flag { width: 20px; height: 20px; }
+.urow .uhash { color: grey; font-size: 10.64px; line-height: 13.832px; }
 
 /* صف الغرفة: 50 بصورة 64 ورقم 20 */
 .room {
@@ -343,64 +368,83 @@ body:not(.login-page) #login { display: none; }
   padding: 0;
   border: 0;
   outline: 1px solid lavender;
-  background: #fafafa;
+  background: transparent;
   color: #000;
   text-align: left;
 }
+/* الغرفة الحالية: حد أيمن 4 أزرق كالأصل (.bord) */
+.room[aria-current=true] { border-right: 4px solid dodgerblue; }
 .room .thumb { display: flex; flex: 0 0 64px; height: 50px; background: rgba(32, 32, 32, .12); }
 .room .hash { height: 20px; margin-left: auto; padding: 0 1px; background: #2020205f; color: #fafafa; }
-.room .info { display: flex; flex-direction: column; flex: 1; min-width: 0; overflow: hidden; }
+.room .info { display: flex; flex-direction: column; flex-grow: 1; min-width: 0; overflow: hidden auto; overflow-wrap: break-word; }
 .room .line { display: flex; height: 21px; }
-.room .st { flex: 0 0 38px; height: 20px; }
+.room .st { min-width: 38px; height: 20px; color: #fff; font-size: 14.5px; line-height: 1.3; text-align: right; }
 .room .rname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.room .uc { flex: 0 0 auto; min-width: 32px; height: 21px; margin-left: auto; padding: 1px; text-align: center; }
-.room .about { flex: 1 1 auto; padding-left: 4px; overflow: hidden; color: #888; line-height: 20.52px; }
+.room .uc { z-index: 10; min-width: 32px; height: 21px; margin-left: auto; padding: 1px; border-radius: 0; text-align: center; }
+.room .about { flex-grow: 1; padding-left: 4px; overflow: hidden; color: #888; line-height: 1.35; }
 
 .empty { margin: 8px; text-align: center; color: grey; }
 
 /* الإعدادات */
 .settings { display: flex; flex-direction: column; flex: 1 1 auto; overflow-x: hidden; overflow-y: auto; background: #fafafa; }
-.profile { border: 1px solid #f4f4f4; border-radius: 5px; background: #fff; }
+.profile { display: flex; flex-direction: column; border: 1px solid #f4f4f4; border-radius: 5px; background: #fff; }
 .profile .top { display: flex; height: 98px; }
 .profile .avatar { flex: 1 1 auto; height: 98px; border: 1px solid #f4f4f4; background: #272727 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 48'%3E%3Crect width='54' height='48' fill='%23ccc'/%3E%3Ccircle cx='27' cy='17' r='11' fill='%23fff'/%3E%3Cpath d='M6 48c1-13 10-18 21-18s20 5 21 18z' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat; }
 .profile .colors { flex: 0 0 131px; }
 .crow { display: flex; height: 32px; padding: 1px; }
 .crow:first-child { margin-top: 2px; }
-.swatch { flex: 0 0 38px; width: 38px; height: 30px; margin: 0 0 0 auto; padding: 6px 12px; border: 1px solid #000; border-radius: 1px; background: transparent; }
+.swatch { flex: 0 0 38px; width: 38px; height: 30px; margin: 0 0 0 auto; padding: 6px 12px; border: 1px solid #000; border-radius: 1px; background: transparent; white-space: nowrap; }
 .lbl { flex: 0 0 90px; height: 30px; margin-left: 1px; padding: 3.04px 9.12px 4.56px; overflow: hidden; border-radius: 1px; background: #733e4c; color: #fff; text-align: center; white-space: nowrap; }
 .lbl.lbl1 { padding: 1px; }
 .frow { display: flex; padding: 1px; }
-.frow .lbl { height: 32px; }
+.frow .lbl { position: relative; height: 32px; }
 .frow textarea { flex: 1 1 auto; min-width: 0; margin: 0; border: 1px solid #767676; background: #fff; resize: none; }
 #newName { height: 48px; padding: 4px; }
 #statusLine { height: 64px; max-height: 64px; padding: 2px; }
-/* الأصل فيه سطر سرعة الاتصال (-4) قبل الزر؛ غير منسوخ فيُعوَّض بالهامش */
-.save { display: block; width: 98%; height: 33.8px; margin: 4px 0 4px 3px; padding: 6px; border: 1px solid #000; border-radius: 1px; background: #5cb85c; color: #fff; font-size: 13.68px; line-height: 17.784px; }
-#zoom { display: block; width: calc(100% - 8px); height: 33px; margin: 1px 4px; padding: 6px 12px; border: 1px solid #2e6da4; border-radius: 1px; background: #733e4c; color: #fff; text-align: center; }
-.toggle, .logout { display: block; width: calc(100% - 6px); height: 37.8px; margin: 2px 3px; padding: 8px; border: 1px solid #000; border-radius: 3px; background: #f8f8ff; color: #000; text-align: center; }
+/* سرعة الاتصال: 90×26 تصعد 30 فوق حافة الحالة كالأصل */
+#ping { display: block; float: right; flex: 0 0 26px; width: 90px; min-width: 90px; height: 26px; margin: -30px 0 0 auto; padding: 4px; overflow: hidden; color: green; font-size: 13.68px; line-height: 17.784px; text-align: center; cursor: pointer; user-select: none; }
+.save { display: block; width: 98%; height: 33.8px; margin: 8px 0 4px 3px; padding: 6px; border: 1px solid #000; border-radius: 1px; background: #5cb85c; color: #fff; font-size: 13.68px; line-height: 17.784px; white-space: nowrap; }
+#zoom { display: block; width: 98%; white-space: nowrap; height: 33px; margin: 1px 4px; padding: 6px 12px; border: 1px solid #2e6da4; border-radius: 1px; background: #733e4c; color: #fff; text-align: center; }
+.toggle, .logout { display: block; width: calc(100% - 6px); height: 37.8px; margin: 2px 3px; padding: 8px; border: 1px solid #000; border-radius: 3px; background: #f8f8ff; color: #000; text-align: center; white-space: nowrap; }
 .toggle .fa { float: right; padding: 0 4px; }
 .settings .grow { flex: 1 1 auto; }
 .logout { background: #d9534f; color: #fff; }
 .logout .fa { float: left; }
 
-/* نوافذ التعليقات وإنشاء الغرفة */
-.modal { margin: 0; padding: 0; border: 1px solid rgba(0, 0, 0, .2); border-radius: 6px; background: #fff; color: #000; box-shadow: 0 5px 15px rgba(0, 0, 0, .5); }
-@media (max-width: 767px) { .modal { box-shadow: 0 3px 9px rgba(0, 0, 0, .5); } }
-.modal[open] { display: flex; flex-direction: column; }
-.mhead { flex: 0 0 28.8px; padding: 4px; background: #733e4c; color: #fff; }
-.mclose { float: right; width: 20px; height: 19.8px; padding: 0 3px; border: 0; border-radius: 10px; background: #777; color: #fff; }
-.mtitle { margin: 1px; font-size: 13.68px; line-height: 17.784px; }
-#replyBox { position: fixed; inset: 7px 11px auto auto; z-index: 20; width: 306px; max-width: calc(100% - 22px); height: calc(50vh - 5px); min-height: 300px; max-height: calc(100vh - 14px); }
-#replyBox .rpost { flex: 0 0 auto; border-bottom: 2px solid #000; }
-#replyBox .list { background: #efefef; }
-#roomMaker { width: 310px; max-width: calc(100% - 20px); margin: 30px 0 0 calc(50% - 300px); }
+/* النوافذ بطبقات الأصل (bootstrap): غلاف ثابت يملأ الشاشة .modal، صندوق .modal-dialog، ومحتوى .modal-content */
+.mwrap { position: fixed; inset: 0; z-index: 1050; unicode-bidi: isolate; width: auto; height: auto; max-width: none; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: transparent; color: #000; }
+.mwrap[open] { display: block; }
+.mwrap::backdrop { background: rgba(0, 0, 0, .5); }
 #roomMaker::backdrop { background: rgba(0, 0, 0, .65); }
-@media (max-width: 767px) { #roomMaker { margin: 10px; } }
-.mbody { position: relative; margin: 1px; padding: 5px; background: #efefef; }
-.mbody input { display: block; width: 200px; max-width: calc(100% - 90px); height: 25.8px; margin: 0; padding: 1px 2px; border: 2px inset #767676; background: #fff; }
-/* اللون على حافة الأصل اليمنى (3)، وفي مكان صورة الغرفة غير المنسوخة أعلاها بدل 139 */
-.mbody .swatch.big { position: absolute; top: 5px; right: 3px; width: 84px; height: 44px; }
-.mbody .make { display: block; height: 31.8px; margin-top: 8px; padding: 5px; border: 1px solid #2e6da4; border-radius: 1px; background: #733e4c; color: #fff; }
+.mdlg { position: relative; width: 600px; margin: 30px auto; }
+.mcontent { position: relative; border: 1px solid rgba(0, 0, 0, .2); border-radius: 6px; background: #fff; box-shadow: 0 5px 15px rgba(0, 0, 0, .5); outline: 0; }
+@media (max-width: 767px) { .mdlg { width: auto; margin: 10px; } .mcontent { box-shadow: 0 3px 9px rgba(0, 0, 0, .5); } }
+/* رأس النافذة: زر الإغلاق (badge) عائم يمينًا والعنوان عنصر inline-block بخط 13.68 */
+.mhead { padding: 4px; background: #733e4c; color: #fff; }
+.mhead::before, .mhead::after { display: table; content: " "; }
+.mhead::after { clear: both; }
+.mclose { float: right; display: inline-block; min-width: 10px; padding: 0 3px; border: 0; border-radius: 10px; background: #777; color: #fff; text-align: center; white-space: nowrap; vertical-align: middle; }
+.mtitle { display: inline-block; max-width: 100%; margin: 1px; font-size: 13.68px; line-height: 17.784px; }
+/* التعليقات: غلاف بهامش 5، والصندوق عائم يمينًا بهوامش 2 6 30 0 وعرض 306 */
+#replyBox { inset: 0; margin: 5px; overflow: visible; }
+#replyBox::backdrop { background: transparent; }
+.rdlg { float: right; width: 306px; max-width: calc(100% - 6px); height: 50%; margin: 2px 6px 30px 0; }
+@media (max-width: 767px) { .rdlg { width: 306px; margin: 2px 6px 10px 10px; } }
+.rcontent { display: flex; flex-direction: column; height: 100%; overflow-wrap: break-word; }
+.mbodyr { position: relative; display: flex; flex-direction: column; flex-grow: 1; min-height: 0; overflow: hidden auto; }
+#replyBox .rpost { flex: 0 0 auto; border-bottom: 2px solid #000; }
+.rlist { flex-grow: 1; min-height: 0; overflow: hidden auto; background: #efefef; }
+#replyBox .list { background: transparent; }
+/* إنشاء غرفة: المحتوى 310، والجسم حشوة 1 وفيه صندوق رمادي حشوته 5 */
+.kdlg { width: 600px; }
+.kcontent { width: 310px; max-width: 100%; }
+@media (max-width: 767px) { .kdlg { width: auto; } }
+.mbwrap { position: relative; padding: 1px; }
+.mbody { margin: 0; padding: 5px; overflow: hidden auto; overflow-wrap: break-word; background: #efefef; }
+.mbody input { display: inline-block; width: 200px; max-width: calc(100% - 90px); height: 25.8px; margin: 0; padding: 1px 2px; border: 2px inset #767676; background: #fff; vertical-align: baseline; }
+/* مكان اللون كالأصل: 140 من أعلى جسم النافذة و3 من يمينها */
+.mbody .swatch.big { position: absolute; top: 140px; right: 4px; width: 84px; height: 44px; }
+.mbody .make { display: block; float: left; height: 31.8px; margin: 0; padding: 5px; border: 1px solid #2e6da4; border-radius: 1px; background: #733e4c; color: #fff; white-space: nowrap; }
 
 /* نافذة يوتيوب */
 #ytModal { position: fixed; inset: 0; z-index: 99999; background: rgba(8, 14, 24, .48); direction: rtl; text-align: right; }
@@ -428,32 +472,44 @@ body:not(.login-page) #login { display: none; }
   #ytModal .wy-result img { width: 82px; height: 46px; }
 }
 
-/* بطاقة العضو: مقيسة من الغرفة */
-#profile {
-  width: 340px;
-  max-width: 100vw;
-  /* كنافذة bootstrap: عرض 600 في الوسط من 768، وهامش 10 تحته (والبطاقة -1) */
-  margin: 29px auto auto calc(50vw - 301px);
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid rgba(0, 0, 0, .2);
-  border-radius: 18px;
-  background: #fafafa;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, .5);
-}
-#profile::backdrop { background: rgba(0, 0, 0, .5); }
-@media (max-width: 767px) { #profile { margin: 9px auto auto 9px; box-shadow: 0 3px 9px rgba(0, 0, 0, .5); } }
-#profile header { display: flex; justify-content: space-between; align-items: flex-start; height: 33.6px; margin-top: -1px; padding: 4px; background: #733e4c; color: #fff; }
-#pfName { margin: 1px; padding: 0 4px; overflow: hidden; font-size: 13.68px; line-height: 19px; white-space: nowrap; text-overflow: ellipsis; unicode-bidi: isolate; }
-#profile header button.fa { width: 20px; height: 19.8px; padding: 0 3px; border: 0; border-radius: 10px; background: #777; color: #fff; }
-#profile .pfpic { height: 220px; background: #ccc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 48'%3E%3Ccircle cx='27' cy='17' r='11' fill='%23fff'/%3E%3Cpath d='M6 48c1-13 10-18 21-18s20 5 21 18z' fill='%23fff'/%3E%3C/svg%3E") center bottom / auto 100% no-repeat; }
-#profile .pfrow { display: flex; justify-content: space-between; align-items: flex-start; height: 30px; }
-.pfco { display: flex; align-items: flex-start; height: 21px; margin: 4px; font-size: 13.68px; line-height: 17.784px; white-space: nowrap; }
-#pfFlag { width: 24px; height: 24px; margin-top: -3px; border-radius: 1px; object-fit: contain; }
-#pfRoom { display: flex; max-width: 160px; height: 26px; margin: 2px; padding: 0 5px; overflow: hidden; border: 1px solid #000; border-radius: 1px; background: #733e4c; color: #fff; line-height: 24px; white-space: nowrap; }
-#pfRoom .rpic { flex: 0 0 24px; height: 24px; background: rgba(250, 250, 250, .25); }
-#pfRoomName { min-width: 0; overflow: hidden; text-overflow: ellipsis; unicode-bidi: isolate; }
-#pfMsg { height: 24.5px; padding: 2px; overflow: hidden; text-align: center; unicode-bidi: plaintext; }
-.pfacts { display: flex; flex-wrap: wrap; padding: 4.8px 0 2px; }
-.pfacts button.fa { width: 108px; height: 33.8px; margin: 2px; padding: 6px 4px; border: 1px solid #f4f4f4; border-radius: 1px; outline: 1px solid rgba(0, 0, 0, .12); background: none; color: #000; white-space: nowrap; }
-.pfacts #pfIgnore { color: red; }
+/* بطاقة العضو (#upro): المحتوى 340 بزوايا 18 وهامش -1، والجسم عائم كالأصل */
+.pdlg { width: 600px; }
+@media (max-width: 767px) { .pdlg { width: auto; } }
+.pcontent { width: 340px; max-width: calc(100vw - 18px); margin: -1px; overflow: hidden; border-radius: 18px; }
+.phead2 { margin-top: -1px; }
+.ptitle { display: inline-block; max-width: 100%; margin: 1px; overflow: hidden; font-size: 13.68px; line-height: 17.784px; text-overflow: ellipsis; white-space: nowrap; user-select: none; }
+/* مكان أيقونة الرتبة في الأصل (فارغة للزوار) */
+.prank { width: 0; height: 18px; font-size: 15.2px; line-height: 19.76px; }
+#pfName { unicode-bidi: normal; }
+.pbody { position: relative; }
+.pro { float: left; width: 100%; background: #fafafa; }
+.pfpic { float: left; width: 100%; height: 220px; }
+.pfimg { height: 220px; background: #ccc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 48'%3E%3Ccircle cx='27' cy='17' r='11' fill='%23fff'/%3E%3Cpath d='M6 48c1-13 10-18 21-18s20 5 21 18z' fill='%23fff'/%3E%3C/svg%3E") center bottom / auto 100% no-repeat; }
+.pfrow { display: inline-block; width: 100%; max-width: 100%; margin: 0; text-align: end; unicode-bidi: normal; }
+.pfco { float: left; margin: 4px; font-size: 13.68px; line-height: 17.784px; text-align: end; }
+#pfFlag { float: left; width: 24px; height: 24px; margin-top: -3px; border-radius: 1px; font-size: 15.2px; line-height: 19.76px; object-fit: contain; }
+.proomw { float: right; max-width: 100%; margin: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#pfRoom { display: block; float: left; max-width: 100%; padding: 0 5px; overflow: hidden; border: 1px solid #000; border-radius: 1px; background: #733e4c; color: #fff; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+#pfRoom .rpic { width: 24px; height: 24px; background: rgba(250, 250, 250, .25); }
+#pfRoom { unicode-bidi: isolate; }
+#pfMsg { float: left; width: 100%; min-height: 24.5px; padding: 2px; line-height: 1.35; text-align: center; }
+.pbtn { display: block; float: left; width: 108px; height: 33.8px; margin: 2px; padding: 6px 12px; border: 1px solid #f4f4f4; border-radius: 1px; outline: 1px solid rgba(0, 0, 0, .12); background: none; color: #000; text-align: center; white-space: nowrap; }
+#pfIgnore, #pfLike { color: red; }
+/* مع التنبيه والإعجاب ينزل التجاهل لسطر ثانٍ بهامش 4 كالأصل */
+body.v3 #pfIgnore { margin-top: 4px; }
+#wall { padding-bottom: 2px; }
+
+/* في قائمة الخاص سطر الرسالة واحد بنقاط (.dots) كالأصل */
+.cc .umsg { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* حالات المرور والتركيز كالأصل (bootstrap 3): ألوان الأزرار عند المرور، وحلقة التركيز */
+#pmWin .pexpand:hover, #pmWin .pexpand:focus { background: #31b0d5; border-color: #269abc; }
+#pmWin .pmin:hover, #pmWin .pmin:focus, .panel .close:hover { background: #c9302c; border-color: #ac2925; }
+#refresh:hover, #refresh:focus, .save:hover, .save:focus { background: #449d44; border-color: #398439; }
+#leave:hover, .composer .tool:hover, .send:hover, .pmshare:hover, .make:hover, .lpane button:hover, #zoom:hover { border-color: #204d74; }
+.pbtn:hover, .pbtn:focus { color: #333; }
+#pfIgnore:hover, #pfLike:hover { color: red; }
+button:focus-visible, select:focus-visible { outline: 5px auto -webkit-focus-ring-color; outline-offset: -2px; }
+
+/* نص الرسالة في الأصل ارتفاعه 22 للسطر الواحد */
+.msg .text { min-height: 22px; }
