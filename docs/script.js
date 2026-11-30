@@ -26,7 +26,12 @@ window.joinChat = function () {
   onChildAdded(query(messagesRef, limitToLast(100)), (snap) => {
     const msg = snap.val();
     const el = document.createElement('div');
-    el.textContent = `${msg.user}: ${msg.text}`;
+    // bdi يعزل الاسم عن النص فيبقى الترتيب من اليسار لليمين مع العربي
+    const name = document.createElement('bdi');
+    name.textContent = msg.user;
+    const text = document.createElement('bdi');
+    text.textContent = msg.text;
+    el.append(name, ': ', text);
     const box = document.getElementById('messages');
     box.appendChild(el);
     box.scrollTop = box.scrollHeight;
