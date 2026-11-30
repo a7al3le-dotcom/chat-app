@@ -15,8 +15,10 @@
 
   <div id="chat-room" style="display:none;">
     <div id="messages"></div>
-    <input type="text" id="message" placeholder="اكتب رسالتك" maxlength="1000" />
-    <button onclick="sendMessage()">إرسال</button>
+    <div id="composer">
+      <textarea id="message" rows="1" dir="auto" placeholder="اكتب رسالتك هنا" maxlength="1000" enterkeyhint="send"></textarea>
+      <button id="send" onclick="sendMessage()">إرسال</button>
+    </div>
   </div>
 
   <script type="module" src="script.js"></script>

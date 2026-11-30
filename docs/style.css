@@ -1,20 +1,95 @@
+/* المقاسات مأخوذة من al3nood.net */
+* {
+  box-sizing: border-box;
+}
+
 body {
-  font-family: Arial, sans-serif;
+  margin: 0;
+  font-family: serif;
+  font-size: 15.2px;
+  font-weight: bold;
+  line-height: 1.3;
+  background: #fafafa;
   direction: ltr;
   text-align: left;
 }
 
 #login {
   margin-top: 50px;
+  padding: 0 4px;
 }
 
 #chat-room {
-  margin-top: 20px;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
 }
 
 #messages {
-  height: 200px;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overflow-wrap: break-word;
+  padding-bottom: 2px;
+}
+
+.msg {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 1px 4px;
+}
+
+.msg .user {
+  flex: 0 0 auto;
+}
+
+.msg .text {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow-wrap: anywhere;
-  padding: 10px;
+  font-size: 13.68px;
+  line-height: 1.35;
+  unicode-bidi: plaintext;
+  text-align: left;
+}
+
+.msg .time {
+  flex: 0 0 auto;
+  padding: 0 2px;
+  color: grey;
+  font-size: 12.16px;
+  unicode-bidi: isolate;
+}
+
+#composer {
+  display: flex;
+  flex-shrink: 0;
+  height: calc(42px + env(safe-area-inset-bottom));
+  padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+}
+
+#message {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 32px;
+  padding: 6px;
+  border: 1px solid lightgrey;
+  border-radius: 2px;
+  font: inherit;
+  overflow: hidden;
+  resize: none;
+}
+
+#send {
+  flex: 0 0 auto;
+  height: 32px;
+  margin-left: 2px;
+  padding: 5px;
+  border: 1px solid #2e6da4;
+  border-radius: 1px;
+  background: #337ab7;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
 }

@@ -32,25 +32,24 @@ window.joinChat = function () {
   if (!name || username) return;
   username = name;
   document.getElementById('login').style.display = 'none';
-  document.getElementById('chat-room').style.display = 'block';
+  document.getElementById('chat-room').style.display = 'flex';
 
   // استقبال آخر الرسائل ثم الجديدة
   onChildAdded(query(messagesRef, limitToLast(100)), (snap) => {
     const msg = snap.val();
     const el = document.createElement('div');
-    // bdi يعزل الاسم والنص فيبقى الترتيب من اليسار لليمين مع العربي
-    const part = (value) => {
-      const bdi = document.createElement('bdi');
-      bdi.textContent = value;
-      return bdi;
+    el.className = 'msg';
+    const part = (className, value) => {
+      const span = document.createElement('span');
+      span.className = className;
+      span.textContent = value;
+      el.appendChild(span);
+      return span;
     };
-    el.append(part(msg.user), ': ', part(msg.text));
+    part('user', `${msg.user}:`);
+    part('text', msg.text);
     const ts = Number(msg.timestamp);
-    if (ts) {
-      const time = part(relTime(ts));
-      times.push({ el: time, ts });
-      el.append(' · ', time);
-    }
+    if (ts) times.push({ el: part('time', relTime(ts)), ts });
     const box = document.getElementById('messages');
     box.appendChild(el);
     box.scrollTop = box.scrollHeight;
