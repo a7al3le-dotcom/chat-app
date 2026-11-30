@@ -15,14 +15,12 @@ const messagesRef = ref(getDatabase(app), 'messages');
 let username = '';
 const times = []; // لتحديث الوقت المعروض
 
-// الوقت: الآن، ث، د، س، ي
+// الوقت المختصر: 0د، 5د، 2س، 3ي
 function relTime(ts) {
-  const s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
-  if (s < 5) return 'الآن';
-  if (s < 60) return s + ' ث';
-  const m = Math.floor(s / 60); if (m < 60) return m + ' د';
-  const h = Math.floor(m / 60); if (h < 24) return h + ' س';
-  return Math.floor(h / 24) + ' ي';
+  const m = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+  if (m < 60) return m + 'د';
+  const h = Math.floor(m / 60); if (h < 24) return h + 'س';
+  return Math.floor(h / 24) + 'ي';
 }
 setInterval(() => times.forEach(({ el, ts }) => { el.textContent = relTime(ts); }), 15000);
 
@@ -39,17 +37,20 @@ window.joinChat = function () {
     const msg = snap.val();
     const el = document.createElement('div');
     el.className = 'msg';
-    const part = (className, value) => {
-      const span = document.createElement('span');
-      span.className = className;
-      span.textContent = value;
-      el.appendChild(span);
-      return span;
+    const add = (parent, className, value = '') => {
+      const node = document.createElement('div');
+      node.className = className;
+      node.textContent = value;
+      parent.appendChild(node);
+      return node;
     };
-    part('user', `${msg.user}:`);
-    part('text', msg.text);
+    add(el, 'pic');
+    const body = add(el, 'body');
+    const head = add(body, 'head');
+    add(head, 'user', msg.user);
     const ts = Number(msg.timestamp);
-    if (ts) times.push({ el: part('time', relTime(ts)), ts });
+    if (ts) times.push({ el: add(head, 'time', relTime(ts)), ts });
+    add(body, 'text', msg.text);
     const box = document.getElementById('messages');
     box.appendChild(el);
     box.scrollTop = box.scrollHeight;

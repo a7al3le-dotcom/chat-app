@@ -33,33 +33,56 @@ body {
   padding-bottom: 2px;
 }
 
+/* صف الرسالة: صورة 54×48، ثم الاسم والوقت، وتحتهما النص */
 .msg {
   display: flex;
-  align-items: baseline;
-  gap: 4px;
-  padding: 1px 4px;
+  min-height: 48px;
+  margin: 1px 1px 0;
+  outline: 1px solid lavender;
+}
+
+.msg .pic {
+  flex: 0 0 54px;
+  min-height: 48px;
+  background: #ccc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 48'%3E%3Ccircle cx='27' cy='17' r='11' fill='%23fff'/%3E%3Cpath d='M6 48c1-13 10-18 21-18s20 5 21 18z' fill='%23fff'/%3E%3C/svg%3E") center / 54px 48px no-repeat;
+}
+
+.msg .body {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 1px 0 0 1px;
+}
+
+.msg .head {
+  display: flex;
+  align-items: flex-start;
 }
 
 .msg .user {
-  flex: 0 0 auto;
-}
-
-.msg .text {
-  flex: 1 1 auto;
   min-width: 0;
-  overflow-wrap: anywhere;
-  font-size: 13.68px;
-  line-height: 1.35;
-  unicode-bidi: plaintext;
-  text-align: left;
+  margin-left: 1px;
+  padding: 1px 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  unicode-bidi: isolate;
 }
 
 .msg .time {
   flex: 0 0 auto;
+  margin: 0 4px 0 auto;
   padding: 0 2px;
   color: grey;
   font-size: 12.16px;
   unicode-bidi: isolate;
+}
+
+.msg .text {
+  padding: 0 1px 1px 5px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+  text-align: left;
 }
 
 #composer {
@@ -83,12 +106,13 @@ body {
 
 #send {
   flex: 0 0 auto;
-  height: 32px;
+  height: 34px;
+  min-width: 56px;
   margin-left: 2px;
   padding: 5px;
   border: 1px solid #2e6da4;
   border-radius: 1px;
-  background: #337ab7;
+  background: #733e4c;
   color: #fff;
   font: inherit;
   cursor: pointer;
