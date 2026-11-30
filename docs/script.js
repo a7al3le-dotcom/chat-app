@@ -196,6 +196,8 @@ let userRooms = [];
     userRooms.sort((a, b) => (Number(a.created) || 0) - (Number(b.created) || 0));
     showV2();
     drawRooms();
+    drawUsers();
+    drawPeers();
   }, () => { v2 = false; resolveProbe(); });
   onValue(ref(db, 'online'), (snap) => {
     online = snap.val() || {};
@@ -260,7 +262,18 @@ function startPresence() {
 }
 
 // صف شخص في المتواجدين والخاص وشاشة الدخول
-function userRow(uid, u, onClick) {
+// رقم غرفة الشخص كما في قائمة الغرف (#01)
+function roomNo(u) {
+  const i = allRooms().findIndex((r) => r.id === (u.room || 'general'));
+  return i < 0 ? '' : '#' + String(i + 1).padStart(2, '0');
+}
+let countryNames = null;
+try { countryNames = new Intl.DisplayNames(['ar'], { type: 'region' }); } catch { countryNames = null; }
+function countryName(cc) {
+  if (!countryNames || typeof cc !== 'string' || !FLAGS.has(cc)) return '';
+  try { return countryNames.of(cc.toUpperCase()) || ''; } catch { return ''; }
+}
+function userRow(uid, u, onClick, { flag = true, hash = false } = {}) {
   const row = el(onClick ? 'button' : 'div', 'urow');
   if (onClick) { row.type = 'button'; row.addEventListener('click', onClick); }
   const stat = el('span', 'ustat');
@@ -275,10 +288,15 @@ function userRow(uid, u, onClick) {
   const msg = el('span', 'umsg', typeof u.m === 'string' ? u.m.slice(0, 100) : '');
   msg.style.display = 'block';
   di2.append(line, msg);
-  const flag = el('img', 'flag');
-  flag.alt = '';
-  flag.src = `flags/${typeof u.cc === 'string' && FLAGS.has(u.cc) ? u.cc : '--'}.png`;
-  row.append(stat, el('span', 'pic'), di2, flag);
+  const di3 = el('span', 'di3');
+  if (flag) {
+    const img = el('img', 'flag');
+    img.alt = '';
+    img.src = `flags/${typeof u.cc === 'string' && FLAGS.has(u.cc) ? u.cc : '--'}.png`;
+    di3.appendChild(img);
+  }
+  if (hash) di3.appendChild(el('span', 'uhash', roomNo(u)));
+  row.append(stat, el('span', 'pic'), di2, di3);
   return row;
 }
 
@@ -291,7 +309,7 @@ function drawUsers() {
   $('users').replaceChildren(...entries.map(([uid, u]) => userRow(uid, u, () => {
     if (uid === myUid) return;
     openProfile(uid, u);
-  })));
+  }, { hash: true })));
   filterList('users');
 }
 
@@ -303,14 +321,19 @@ function isIgnored({ uid, name }) {
 }
 let profileUid = null;
 let profileName = '';
+let profileRoom = null;
 function openProfile(uid, u) {
   profileUid = uid;
   profileName = String(u.name || '');
   const name = $('pfName');
   name.textContent = profileName;
   $('pfFlag').src = `flags/${typeof u.cc === 'string' && FLAGS.has(u.cc) ? u.cc : '--'}.png`;
+  $('pfCountry').textContent = countryName(u.cc);
   const at = allRooms().find((r) => r.id === (u.room || 'general'));
-  $('pfRoom').textContent = at ? at.title : '';
+  profileRoom = at || null;
+  $('pfRoom').hidden = !at;
+  // كالأصل: اسم الغرفة وعدد من فيها «العامة ( 2 )»
+  $('pfRoomName').textContent = at ? `${String(at.title).slice(0, 40)} ( ${roomCount(at.id)} )` : '';
   $('pfMsg').textContent = typeof u.m === 'string' ? u.m.slice(0, 100) : '';
   $('pfIgnore').textContent = ignored.has(uid) ? 'إلغاء التجاهل' : 'تجاهل';
   $('profile').showModal();
@@ -322,6 +345,12 @@ $('profile').addEventListener('click', (e) => {
 $('pfPrivate').addEventListener('click', () => {
   $('profile').close();
   openPeer(profileUid, profileName);
+});
+// زر الغرفة في البطاقة ينقل إليها كقائمة الغرف
+$('pfRoom').addEventListener('click', () => {
+  if (!profileRoom) return;
+  $('profile').close();
+  joinRoom(profileRoom);
 });
 $('pfIgnore').addEventListener('click', () => {
   if (ignored.has(profileUid)) ignored.delete(profileUid);
@@ -364,6 +393,13 @@ async function openRoom(id) {
   drawRooms();
 }
 
+function joinRoom(r) {
+  const max = Math.min(1000, Math.max(2, Number(r.max) || 40));
+  if (r.id !== room && roomCount(r.id) >= max) { alert('الغرفة ممتلئة'); return false; }
+  if (r.id !== room) openRoom(r.id);
+  return true;
+}
+
 function drawRooms() {
   const list = $('rooms');
   list.replaceChildren(...allRooms().map((r, i) => {
@@ -382,9 +418,7 @@ function drawRooms() {
     button.append(thumb, info);
     button.setAttribute('aria-current', String(r.id === room));
     button.addEventListener('click', () => {
-      if (r.id !== room && count >= max) { alert('الغرفة ممتلئة'); return; }
-      $('roomsPanel').close();
-      if (r.id !== room) openRoom(r.id);
+      if (joinRoom(r)) $('roomsPanel').close();
     });
     return button;
   }));
@@ -503,7 +537,8 @@ document.querySelectorAll('.emobtn').forEach((btn) => {
     hidePopups();
     emojiTarget = target;
     const r = btn.getBoundingClientRect();
-    place(emojis, r.left, r.bottom - 310);
+    // كالأصل: أسفل النافذة عند أعلى الزر تقريبًا
+    place(emojis, r.left, r.top - 307.3);
   });
 });
 
@@ -866,7 +901,7 @@ function drawPeers() {
     const del = el('button', 'del fa fa-times', 'حذف');
     del.type = 'button';
     del.addEventListener('click', () => closePeer(uid));
-    cc.append(userRow(uid, { ...(online[uid] || {}), name }, () => openPeer(uid, name)), del);
+    cc.append(userRow(uid, { ...(online[uid] || {}), name }, () => openPeer(uid, name), { flag: false, hash: true }), del);
     return cc;
   });
   $('peers').replaceChildren(...rows);
@@ -880,6 +915,7 @@ function drawPmHead() {
   name.style.color = safeColor(u.c) || '';
   name.style.backgroundColor = safeColor(u.b) || '';
   pmWin.querySelector('.ustat').classList.toggle('idle', Number(u.s) === 3);
+  pmWin.querySelector('.uhash').textContent = online[peer] ? roomNo(u) : '';
 }
 
 function openPeer(uid, name) {

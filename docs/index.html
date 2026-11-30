@@ -10,8 +10,8 @@
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
   <title>دردشة رومشات</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.5.0/css/font-awesome.min.css">
+  <link rel="stylesheet" href="style.css?v=14">
 </head>
 <body class="login-page">
   <div id="login">
@@ -29,6 +29,7 @@
       <span class="lcount fa fa-user"><span id="lcount">0</span></span>
     </div>
     <div id="lonline" class="list"></div>
+    <div class="lfoot">دردشة رومشات</div>
   </div>
 
   <div id="chat-room" style="display:none;">
@@ -53,20 +54,24 @@
 
   <dialog id="usersPanel" class="panel">
     <header><span class="title">المتواجدين</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
-    <input type="search" class="search" data-list="users" placeholder=".. البحث">
-    <div id="users" class="list"></div>
+    <div class="list scroller">
+      <input type="search" class="search" data-list="users" placeholder=".. البحث">
+      <div id="users"></div>
+    </div>
   </dialog>
   <dialog id="privatePanel" class="panel">
-    <header><span class="title">الخاص</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
+    <header><span class="title">المحادثات الخاصه</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
     <div id="peers" class="list"></div>
   </dialog>
   <dialog id="roomsPanel" class="panel">
     <header><span class="title">غرف الدردشه</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
-    <div class="roomtools">
-      <input type="search" class="search" data-list="rooms" placeholder="البحث عن رقم الغرفه #..">
-      <button type="button" id="newRoom" class="fa fa-plus" hidden>غرفه جديدة</button>
+    <div class="list scroller">
+      <div class="roomtools">
+        <input type="search" class="search" data-list="rooms" placeholder="البحث عن رقم الغرفه #..">
+        <button type="button" id="newRoom" class="fa fa-plus" hidden>غرفه جديدة</button>
+      </div>
+      <div id="rooms"></div>
     </div>
-    <div id="rooms" class="list"></div>
   </dialog>
   <dialog id="wallPanel" class="panel">
     <header><span class="title">الحائط</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
@@ -128,7 +133,7 @@
       <input type="text" id="rAbout" placeholder="الوصف" maxlength="100">
       <input type="number" id="rMax" placeholder="حجم الغرفه من 2 إلى 1000" min="2" max="1000">
       <button type="button" class="swatch big" data-key="room" aria-label="لون الغرفه"></button>
-      <button class="make"><span class="fa fa-plus"></span>إنشاء الغرفه</button>
+      <button class="make"><span class="fa fa-plus">إنشاء الغرفه</span></button>
     </form>
   </dialog>
 
@@ -137,6 +142,7 @@
     <div class="phead">
       <span class="pico fa fa-user" aria-hidden="true">&nbsp;</span>
       <div class="puser"><span class="ustat"></span><span class="pic"></span><span class="pname"></span></div>
+      <span class="uhash"></span>
       <button type="button" class="pexpand fa fa-expand" aria-label="تكبير" title="تكبير">&nbsp;&nbsp;</button>
       <button type="button" class="pmin fa fa-minus" aria-label="تصغير" title="تصغير">&nbsp;&nbsp;</button>
     </div>
@@ -161,7 +167,7 @@
   <dialog id="profile">
     <header><span id="pfName"></span><button type="button" class="fa fa-times" aria-label="إغلاق"></button></header>
     <div class="pfpic"></div>
-    <div class="pfrow"><span><img id="pfFlag" alt=""></span><span id="pfRoom"></span></div>
+    <div class="pfrow"><span class="pfco"><img id="pfFlag" alt=""><span id="pfCountry"></span></span><button type="button" id="pfRoom"><span class="rpic" aria-hidden="true"></span><span id="pfRoomName"></span></button></div>
     <div id="pfMsg"></div>
     <div class="pfacts">
       <button type="button" id="pfPrivate" class="fa fa-comment">محادثه خاصه</button>
@@ -169,6 +175,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="script.js?v=13"></script>
+  <script type="module" src="script.js?v=14"></script>
 </body>
 </html>

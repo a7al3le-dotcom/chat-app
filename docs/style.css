@@ -16,9 +16,11 @@ body {
 
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
-/* أيقونات Font Awesome 4 كما في الغرفة: 13.98 داخل خط 15.2 */
+/* أيقونات Font Awesome 4.5 كما في الغرفة: الأيقونة 0.92 من خط عنصرها (13.98 داخل 15.2) */
 .fa { font: bold 15.2px/19.76px FontAwesome, serif; }
-.fa::before { font-size: 13.984px; }
+.fa::before { font-size: .92em; }
+/* فراغ الأصل بين الأيقونة والنص في هذه الأزرار */
+.ltab::before, #newRoom::before, .cc .del::before, .make .fa::before { margin-right: .2em; }
 
 /* شاشة الدخول: عمود 390 على خلفية #40404f */
 body.login-page { background: #40404f; }
@@ -32,6 +34,8 @@ body.login-page { background: #40404f; }
   margin: 0 auto;
   border: 1px solid #000;
   background: #fafafa;
+  /* شريط 4 بلون الرأس يسار العمود كالأصل (حاوية 394 خلف عمود 390) */
+  box-shadow: -4px 0 0 #733e4c;
 }
 /* في الغرفة يبدأ العمود بعد المنتصف بـ2 */
 @media (min-width: 394px) { #login { position: relative; left: 2px; } }
@@ -41,7 +45,6 @@ body:not(.login-page) #login { display: none; }
 #refresh { flex: 0 0 39px; height: 34px; margin-top: -2px; padding: 6px 12px; border: 1px solid #4cae4c; border-radius: 1px; background: #5cb85c; color: #fff; }
 .ltabs { flex: 0 0 44px; padding-top: 0; border-bottom: 1px solid #ddd; background: #fff; }
 .ltab { display: inline-block; height: 41.75px; margin: 0 2px -1px 0; padding: 10px 6px; border: 1px solid #ddd; border-bottom-color: #fff; border-radius: 4px 4px 0 0; background: #fff; color: #555; text-align: center; }
-.ltab::before { margin-right: 4px; }
 .lpane { display: flex; align-items: flex-start; flex: 0 0 74px; min-height: 0; margin: 0; padding: 4px; }
 .lpane input { width: 206px; max-width: calc(100% - 48px); height: 33px; margin: 33px 0 0; padding: 5px; border: 1px solid #000; border-radius: 2px; background: #fff; }
 .lpane button { height: 31.75px; margin: 35.7px 0 0 3.8px; padding: 5px; border: 1px solid #2e6da4; border-radius: 1px; background: #733e4c; color: #fff; }
@@ -49,13 +52,16 @@ body:not(.login-page) #login { display: none; }
 .lstat, .lcount { height: 25px; padding: 3.04px 9.12px 4.56px; border-radius: 1px; background: #5cb85c; color: #fff; text-align: center; }
 .lstat { flex: 0 0 120px; }
 .lstat.off { background: #d9534f; }
-.lcount { margin-left: auto; border-radius: 0; }
-.lcount::before { margin-right: 4px; }
-#lonline { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-left: 1px; background: #fafafa; }
+/* مكانه في الأصل بعد روابط الموقع (غير منسوخة): ينتهي قبل الحافة اليمنى بـ156.4 */
+.lcount { margin: 0 156.4px 0 auto; border-radius: 0; }
+#lonline { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; padding-left: 1px; outline: 1px solid lightgrey; background: #fafafa; }
+#lonline .ustat { display: none; }
+/* شريط التذييل 22 (بعنوان موقعنا بدل حقوق الأصل) */
+.lfoot { flex: 0 0 22px; height: 22px; padding: 2px; overflow: hidden; border: 1px solid #f4f4f4; background: #fff; color: #677889; font-size: 13px; line-height: 16.9px; text-align: center; white-space: nowrap; }
 
 #chat-room { flex-direction: column; height: 100vh; height: 100dvh; }
 
-#messages { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 2px; font-size: calc(15.2px * var(--z)); }
+#messages { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding-bottom: 2px; font-size: calc(15.2px * var(--z)); }
 
 /* صف الرسالة: 48، صورة 54×48 */
 .msg { display: flex; min-height: 48px; margin: 1px 1px 0; outline: 1px solid lavender; }
@@ -107,12 +113,12 @@ body:not(.login-page) #login { display: none; }
   border: 1px solid transparent;
   border-radius: 1px;
   background: #f0f0f0;
-  color: red;
+  color: #000;
   font-size: 40px;
   line-height: 52px;
   vertical-align: top;
 }
-.ytb::before { font-size: 40px; vertical-align: middle; }
+.ytb::before { vertical-align: middle; }
 .ytb img { width: 80px; height: 60px; vertical-align: middle; object-fit: cover; }
 .msg iframe { display: block; width: 99%; max-width: 340px; height: 180px; }
 
@@ -131,7 +137,6 @@ body:not(.login-page) #login { display: none; }
   line-height: 15.808px;
   white-space: nowrap;
 }
-.acts button::before { font-size: 11.2px; }
 .acts .like { border-color: #d43f3a; background: #d9534f; }
 .acts .like[aria-pressed=true] { background: #c9302c; }
 
@@ -216,11 +221,11 @@ body:not(.login-page) #login { display: none; }
   border-radius: 2px;
   background: #733e4c;
   color: #fff;
-  line-height: 19px;
+  line-height: 19.76px;
   white-space: nowrap;
 }
 #nav button[data-panel=wallPanel] { color: orange; }
-#nav span { padding: 1px 4px; }
+#nav span { padding: 1px 4px; font-family: serif; }
 
 /* اللوحة الجانبية: عرض 100vw-104 بين 300 و340، فوق الشريط السفلي */
 .panel {
@@ -253,11 +258,13 @@ body:not(.login-page) #login { display: none; }
   background: #d9534f;
   color: #fff;
 }
-.list { flex: 1 1 auto; min-height: 0; overflow-y: auto; background: #fafafa; }
+.list { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; background: #fafafa; }
+/* البحث وأدوات الغرف داخل القائمة نفسها فتتحرك معها كالأصل */
+.scroller .search { display: block; }
 .panel .list { font-size: calc(15.2px * var(--z)); }
 .panel .search {
   flex: 0 0 32px;
-  width: calc(100% - 15px);
+  width: 100%;
   height: 32px;
   margin: 0;
   padding: 6px 6px 6px 5px;
@@ -269,10 +276,10 @@ body:not(.login-page) #login { display: none; }
 .panel .composer { border-top: 0; }
 
 /* قائمة الخاص: زر حذف فوق الصف، والمحادثة غير المقروءة #ffc89d */
-.cc { position: relative; }
+.cc { position: relative; width: 99%; padding: 2px; }
+.cc .urow { width: 100%; }
 .cc.unread .urow { background: #ffc89d; }
-.cc .del { position: absolute; top: 20px; right: 4px; height: 21px; padding: 2.7px 8.2px 4.1px; border: 1px solid #000; border-radius: 3px; background: #d9534f; color: #fff; font-size: 13.68px; line-height: 13.68px; }
-.cc .del::before { margin-right: 3px; font-size: 13.68px; }
+.cc .del { position: absolute; top: 21px; right: 4px; height: 26.6px; padding: 2.7px 8.2px 4.1px; border: 1px solid #000; border-radius: 1px; background: #d9534f; color: #fff; font-size: 13.68px; line-height: 17.784px; }
 #nav button.alert { color: orange; }
 
 /* نافذة الخاص (مقيسة من قالب #cw في الأصل عند 929×861) */
@@ -284,10 +291,12 @@ body:not(.login-page) #login { display: none; }
 #pmWin .puser .ustat { flex: 0 0 4px; height: 22px; background: #4fdd79; }
 #pmWin .puser .ustat.idle { background: #c8d5e6; }
 #pmWin .puser .pic { flex: 0 0 24px; width: 24px; height: 22px; background-size: cover; }
-#pmWin .pname { flex: 1 1 auto; min-width: 0; height: 24px; margin-left: 1px; padding: 0 4px; overflow: hidden; background: #fafafa; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; }
-#pmWin .pexpand, #pmWin .pmin { flex: 0 0 auto; height: 30px; margin: 0; padding: 0 8px; border: 1px solid #000; border-radius: 1px; color: #fff; line-height: 28px; }
+#pmWin .pname { flex: 1 1 auto; min-width: 0; height: 24px; margin-left: 1px; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; }
+#pmWin .uhash { flex: 0 0 auto; height: 30px; padding: 2px; color: #fff; white-space: nowrap; }
+#pmWin .uhash:empty { display: none; }
+#pmWin .pexpand, #pmWin .pmin { flex: 0 0 auto; height: 30px; margin: 0; padding: 8px; overflow: hidden; border: 1px solid #000; border-radius: 1px; color: #fff; text-align: left; }
 #pmWin .pexpand { width: 39.6px; background: #5bc0de; }
-#pmWin .pmin { width: 35.3px; background: #d9534f; font-size: 12.16px; }
+#pmWin .pmin { width: 35.3px; background: #d9534f; font-size: 12.16px; line-height: 15.808px; }
 #pmWin .list { flex: 1 1 auto; padding-bottom: 2px; font-size: calc(15.2px * var(--z)); }
 #pmWin .composer { flex: 0 0 42px; }
 #privateForm .send { min-width: 37.4px; }
@@ -295,14 +304,14 @@ body:not(.login-page) #login { display: none; }
 /* أدوات الغرف: البحث + غرفه جديدة، 33.75 */
 .roomtools { display: flex; flex: 0 0 33.75px; background: #733e4c; }
 .roomtools .search { flex: 1 1 auto; width: auto; min-width: 0; }
+.scroller .roomtools .search { display: block; }
 #newRoom { flex: 0 0 auto; height: 31.75px; margin: 1px; padding: 5px; border: 1px solid #000; border-radius: 1px; background: #5cb85c; color: #fff; white-space: nowrap; }
-#newRoom::before { margin-right: 3px; }
 
 /* صف المتواجد: 48، شريط حالة 4، صورة 54، علم 20 */
 .urow {
   display: flex;
   flex-shrink: 0;
-  width: calc(100% - 2px);
+  width: 100%;
   min-height: 48px;
   margin: 1px 1px 0;
   padding: 0 1px 0 0;
@@ -320,13 +329,15 @@ body:not(.login-page) #login { display: none; }
 .urow .uname { height: 21px; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .urow .uname span { padding: 1px 0 0; border-radius: 2px; unicode-bidi: plaintext; }
 .urow .umsg { padding: 1px; color: #888; font-size: 13.68px; line-height: 18.468px; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+.urow .di3 { display: flex; flex-direction: column; flex: 0 0 auto; }
 .urow .flag { flex: 0 0 20px; width: 20px; height: 20px; }
+.urow .uhash { color: grey; font-size: 10.64px; line-height: 13.832px; white-space: nowrap; }
 
 /* صف الغرفة: 50 بصورة 64 ورقم 20 */
 .room {
   display: flex;
   flex-shrink: 0;
-  width: calc(100% - 2px);
+  width: 100%;
   height: 50px;
   margin: 1px 1px 0;
   padding: 0;
@@ -344,12 +355,11 @@ body:not(.login-page) #login { display: none; }
 .room .rname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .room .uc { flex: 0 0 auto; min-width: 32px; height: 21px; margin-left: auto; padding: 1px; text-align: center; }
 .room .about { flex: 1 1 auto; padding-left: 4px; overflow: hidden; color: #888; line-height: 20.52px; }
-.room[aria-current=true] { background: #f1e4e7; }
 
 .empty { margin: 8px; text-align: center; color: grey; }
 
 /* الإعدادات */
-.settings { display: flex; flex-direction: column; flex: 1 1 auto; overflow-y: auto; background: #fafafa; }
+.settings { display: flex; flex-direction: column; flex: 1 1 auto; overflow-x: hidden; overflow-y: auto; background: #fafafa; }
 .profile { border: 1px solid #f4f4f4; border-radius: 5px; background: #fff; }
 .profile .top { display: flex; height: 98px; }
 .profile .avatar { flex: 1 1 auto; height: 98px; border: 1px solid #f4f4f4; background: #272727 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 48'%3E%3Crect width='54' height='48' fill='%23ccc'/%3E%3Ccircle cx='27' cy='17' r='11' fill='%23fff'/%3E%3Cpath d='M6 48c1-13 10-18 21-18s20 5 21 18z' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -364,7 +374,8 @@ body:not(.login-page) #login { display: none; }
 .frow textarea { flex: 1 1 auto; min-width: 0; margin: 0; border: 1px solid #767676; background: #fff; resize: none; }
 #newName { height: 48px; padding: 4px; }
 #statusLine { height: 64px; max-height: 64px; padding: 2px; }
-.save { display: block; width: 98%; height: 33.8px; margin: 8px 0 4px 3px; padding: 6px; border: 1px solid #000; border-radius: 1px; background: #5cb85c; color: #fff; font-size: 13.68px; line-height: 17.784px; }
+/* الأصل فيه سطر سرعة الاتصال (-4) قبل الزر؛ غير منسوخ فيُعوَّض بالهامش */
+.save { display: block; width: 98%; height: 33.8px; margin: 4px 0 4px 3px; padding: 6px; border: 1px solid #000; border-radius: 1px; background: #5cb85c; color: #fff; font-size: 13.68px; line-height: 17.784px; }
 #zoom { display: block; width: calc(100% - 8px); height: 33px; margin: 1px 4px; padding: 6px 12px; border: 1px solid #2e6da4; border-radius: 1px; background: #733e4c; color: #fff; text-align: center; }
 .toggle, .logout { display: block; width: calc(100% - 6px); height: 37.8px; margin: 2px 3px; padding: 8px; border: 1px solid #000; border-radius: 3px; background: #f8f8ff; color: #000; text-align: center; }
 .toggle .fa { float: right; padding: 0 4px; }
@@ -373,13 +384,13 @@ body:not(.login-page) #login { display: none; }
 .logout .fa { float: left; }
 
 /* نوافذ التعليقات وإنشاء الغرفة */
-.modal { margin: 0; padding: 0; border: 1px solid rgba(0, 0, 0, .2); border-radius: 6px; background: #fff; color: #000; }
+.modal { margin: 0; padding: 0; border: 1px solid rgba(0, 0, 0, .2); border-radius: 6px; background: #fff; color: #000; box-shadow: 0 5px 15px rgba(0, 0, 0, .5); }
+@media (max-width: 767px) { .modal { box-shadow: 0 3px 9px rgba(0, 0, 0, .5); } }
 .modal[open] { display: flex; flex-direction: column; }
 .mhead { flex: 0 0 28.8px; padding: 4px; background: #733e4c; color: #fff; }
 .mclose { float: right; width: 20px; height: 19.8px; padding: 0 3px; border: 0; border-radius: 10px; background: #777; color: #fff; }
 .mtitle { margin: 1px; font-size: 13.68px; line-height: 17.784px; }
-.mtitle::before { margin-right: 3px; }
-#replyBox { position: fixed; inset: 7px 11px auto auto; z-index: 20; width: 306px; max-width: calc(100% - 22px); height: 50vh; min-height: 300px; max-height: calc(100vh - 14px); }
+#replyBox { position: fixed; inset: 7px 11px auto auto; z-index: 20; width: 306px; max-width: calc(100% - 22px); height: calc(50vh - 5px); min-height: 300px; max-height: calc(100vh - 14px); }
 #replyBox .rpost { flex: 0 0 auto; border-bottom: 2px solid #000; }
 #replyBox .list { background: #efefef; }
 #roomMaker { width: 310px; max-width: calc(100% - 20px); margin: 30px 0 0 calc(50% - 300px); }
@@ -387,19 +398,19 @@ body:not(.login-page) #login { display: none; }
 @media (max-width: 767px) { #roomMaker { margin: 10px; } }
 .mbody { position: relative; margin: 1px; padding: 5px; background: #efefef; }
 .mbody input { display: block; width: 200px; max-width: calc(100% - 90px); height: 25.8px; margin: 0; padding: 1px 2px; border: 2px inset #767676; background: #fff; }
-.mbody .swatch.big { position: absolute; top: 5px; right: 5px; width: 84px; height: 44px; }
+/* اللون على حافة الأصل اليمنى (3)، وفي مكان صورة الغرفة غير المنسوخة أعلاها بدل 139 */
+.mbody .swatch.big { position: absolute; top: 5px; right: 3px; width: 84px; height: 44px; }
 .mbody .make { display: block; height: 31.8px; margin-top: 8px; padding: 5px; border: 1px solid #2e6da4; border-radius: 1px; background: #733e4c; color: #fff; }
 
 /* نافذة يوتيوب */
 #ytModal { position: fixed; inset: 0; z-index: 99999; background: rgba(8, 14, 24, .48); direction: rtl; text-align: right; }
 #ytModal .wy-box { width: calc(100% - 24px); max-width: 540px; margin: 52px auto 0; overflow: hidden; border: 1px solid rgba(255, 255, 255, .08); border-radius: 0 0 18px 18px; background: #101827; color: #fff; box-shadow: rgba(0, 0, 0, .28) 0 18px 48px; }
-#ytModal .wy-head { position: relative; display: flex; align-items: center; height: 88px; padding: 0 22px 0 86px; background: #17233d; font-size: 18px; font-weight: bold; }
+#ytModal .wy-head { position: relative; display: flex; align-items: center; height: 88px; padding: 0 22px 0 86px; background: #17233d; }
 #ytModal .wy-title { display: flex; align-items: center; flex: 1 1 0%; gap: 10px; min-width: 0; }
-#ytModal .wy-close { position: absolute; left: 24px; top: 50%; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: #d80b1f; color: #fff; font-size: 22px; line-height: 1; transform: translateY(-50%); }
-#ytModal .wy-close::before { font-size: 22px; }
+#ytModal .wy-close { position: absolute; left: 24px; top: 50%; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: #d80b1f; color: #fff; transform: translateY(-50%); }
 #ytModal .wy-body { padding: 20px 24px 22px; background: #0f1726; }
 #ytModal .wy-search { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 14px; border: 1px solid #2e4163; border-radius: 16px; background: #0b1220; color: #9fb1cc; }
-#ytModal .wy-search input { flex: 1 1 0%; min-width: 0; height: 46px; border: 0; outline: 0; background: transparent; color: #fff; font-size: 18px; font-weight: bold; }
+#ytModal .wy-search input { flex: 1 1 0%; min-width: 0; height: 46px; border: 0; outline: 0; background: transparent; color: #fff; }
 #ytModal .wy-search input::placeholder { color: #8997ad; }
 #ytModal .wy-count { color: #9fb1cc; font-size: 12px; }
 #ytModal .wy-results { max-height: 390px; margin-top: 14px; overflow: auto; }
@@ -411,18 +422,18 @@ body:not(.login-page) #login { display: none; }
 #ytModal .wy-state { padding: 18px; color: #aebbd0; font-weight: bold; text-align: center; }
 @media (max-width: 520px) {
   #ytModal .wy-box { width: calc(100% - 12px); margin-top: 28px; }
-  #ytModal .wy-head { height: 70px; padding: 0 14px 0 68px; font-size: 16px; }
-  #ytModal .wy-close { left: 14px; width: 44px; height: 44px; font-size: 20px; }
+  #ytModal .wy-head { height: 70px; padding: 0 14px 0 68px; }
+  #ytModal .wy-close { left: 14px; width: 44px; height: 44px; }
   #ytModal .wy-body { padding: 14px; }
   #ytModal .wy-result img { width: 82px; height: 46px; }
-  #ytModal .wy-search input { font-size: 16px; }
 }
 
 /* بطاقة العضو: مقيسة من الغرفة */
 #profile {
   width: 340px;
   max-width: 100vw;
-  margin: 29px auto auto max(0px, min(163.5px, 100vw - 340px));
+  /* كنافذة bootstrap: عرض 600 في الوسط من 768، وهامش 10 تحته (والبطاقة -1) */
+  margin: 29px auto auto calc(50vw - 301px);
   padding: 0;
   overflow: hidden;
   border: 1px solid rgba(0, 0, 0, .2);
@@ -431,14 +442,18 @@ body:not(.login-page) #login { display: none; }
   box-shadow: 0 5px 15px rgba(0, 0, 0, .5);
 }
 #profile::backdrop { background: rgba(0, 0, 0, .5); }
-#profile header { display: flex; justify-content: space-between; align-items: flex-start; height: 33.8px; padding: 4px; background: #733e4c; color: #fff; }
+@media (max-width: 767px) { #profile { margin: 9px auto auto 9px; box-shadow: 0 3px 9px rgba(0, 0, 0, .5); } }
+#profile header { display: flex; justify-content: space-between; align-items: flex-start; height: 33.6px; margin-top: -1px; padding: 4px; background: #733e4c; color: #fff; }
 #pfName { margin: 1px; padding: 0 4px; overflow: hidden; font-size: 13.68px; line-height: 19px; white-space: nowrap; text-overflow: ellipsis; unicode-bidi: isolate; }
 #profile header button.fa { width: 20px; height: 19.8px; padding: 0 3px; border: 0; border-radius: 10px; background: #777; color: #fff; }
 #profile .pfpic { height: 220px; background: #ccc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 48'%3E%3Ccircle cx='27' cy='17' r='11' fill='%23fff'/%3E%3Cpath d='M6 48c1-13 10-18 21-18s20 5 21 18z' fill='%23fff'/%3E%3C/svg%3E") center bottom / auto 100% no-repeat; }
-#profile .pfrow { display: flex; justify-content: space-between; height: 30px; padding: 0 2px; }
-#pfFlag { width: 24px; height: 24px; margin: 4px; object-fit: contain; }
-#pfRoom { margin: 4px; font-size: 13.68px; line-height: 21px; unicode-bidi: isolate; }
+#profile .pfrow { display: flex; justify-content: space-between; align-items: flex-start; height: 30px; }
+.pfco { display: flex; align-items: flex-start; height: 21px; margin: 4px; font-size: 13.68px; line-height: 17.784px; white-space: nowrap; }
+#pfFlag { width: 24px; height: 24px; margin-top: -3px; border-radius: 1px; object-fit: contain; }
+#pfRoom { display: flex; max-width: 160px; height: 26px; margin: 2px; padding: 0 5px; overflow: hidden; border: 1px solid #000; border-radius: 1px; background: #733e4c; color: #fff; line-height: 24px; white-space: nowrap; }
+#pfRoom .rpic { flex: 0 0 24px; height: 24px; background: rgba(250, 250, 250, .25); }
+#pfRoomName { min-width: 0; overflow: hidden; text-overflow: ellipsis; unicode-bidi: isolate; }
 #pfMsg { height: 24.5px; padding: 2px; overflow: hidden; text-align: center; unicode-bidi: plaintext; }
-.pfacts { display: flex; flex-wrap: wrap; padding-bottom: 2px; }
-.pfacts button.fa { width: 108px; height: 33.8px; margin: 2px; padding: 6px 4px; border: 1px solid #f4f4f4; border-radius: 1px; background: none; color: #000; }
+.pfacts { display: flex; flex-wrap: wrap; padding: 4.8px 0 2px; }
+.pfacts button.fa { width: 108px; height: 33.8px; margin: 2px; padding: 6px 4px; border: 1px solid #f4f4f4; border-radius: 1px; outline: 1px solid rgba(0, 0, 0, .12); background: none; color: #000; white-space: nowrap; }
 .pfacts #pfIgnore { color: red; }
