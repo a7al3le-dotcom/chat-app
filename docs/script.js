@@ -13,6 +13,18 @@ const app = initializeApp({
 const messagesRef = ref(getDatabase(app), 'messages');
 
 let username = '';
+const times = []; // لتحديث الوقت المعروض
+
+// الوقت كما في شمس: الآن، ث، د، س، ي
+function relTime(ts) {
+  const s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (s < 5) return 'الآن';
+  if (s < 60) return s + ' ث';
+  const m = Math.floor(s / 60); if (m < 60) return m + ' د';
+  const h = Math.floor(m / 60); if (h < 24) return h + ' س';
+  return Math.floor(h / 24) + ' ي';
+}
+setInterval(() => times.forEach(({ el, ts }) => { el.textContent = relTime(ts); }), 15000);
 
 // عندما ينضم المستخدم
 window.joinChat = function () {
@@ -20,18 +32,24 @@ window.joinChat = function () {
   if (!name || username) return;
   username = name;
   document.getElementById('login').style.display = 'none';
-  document.getElementById('chat-room').style.display = 'block';
+  document.getElementById('chat-room').style.display = 'flex';
 
   // استقبال آخر الرسائل ثم الجديدة
   onChildAdded(query(messagesRef, limitToLast(100)), (snap) => {
     const msg = snap.val();
     const el = document.createElement('div');
-    // bdi يعزل الاسم عن النص فيبقى الترتيب من اليسار لليمين مع العربي
-    const name = document.createElement('bdi');
-    name.textContent = msg.user;
-    const text = document.createElement('bdi');
-    text.textContent = msg.text;
-    el.append(name, ': ', text);
+    el.className = 'msg';
+    const part = (className, value) => {
+      const span = document.createElement('span');
+      span.className = className;
+      span.textContent = value;
+      el.appendChild(span);
+      return span;
+    };
+    part('user', msg.user);
+    part('text', msg.text);
+    const ts = Number(msg.timestamp);
+    if (ts) times.push({ el: part('time', relTime(ts)), ts });
     const box = document.getElementById('messages');
     box.appendChild(el);
     box.scrollTop = box.scrollHeight;
@@ -44,7 +62,7 @@ window.joinChat = function () {
 // إرسال الرسالة
 window.sendMessage = function () {
   const input = document.getElementById('message');
-  const text = input.value.trim().slice(0, 1000);
+  const text = input.value.replace(/[\r\n]+/g, ' ').trim().slice(0, 1000);
   if (!text || !username) return;
   input.value = '';
   push(messagesRef, {
@@ -57,3 +75,11 @@ window.sendMessage = function () {
     alert('لم تُرسل الرسالة');
   });
 };
+
+// Enter يرسل دائمًا، بلا أسطر جديدة
+document.getElementById('message').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+    e.preventDefault();
+    window.sendMessage();
+  }
+});

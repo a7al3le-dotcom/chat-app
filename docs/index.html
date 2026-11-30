@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>دردشة رومشات</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,8 +16,10 @@
 
   <div id="chat-room" style="display:none;">
     <div id="messages"></div>
-    <input type="text" id="message" placeholder="اكتب رسالتك" />
-    <button onclick="sendMessage()">إرسال</button>
+    <div id="composer">
+      <textarea id="message" rows="1" dir="auto" placeholder="اكتب رسالتك..." maxlength="1000" enterkeyhint="send" aria-label="حقل إدخال الرسالة"></textarea>
+      <button id="send" onclick="sendMessage()" aria-label="إرسال" title="إرسال">➤</button>
+    </div>
   </div>
 
   <script type="module" src="script.js"></script>
