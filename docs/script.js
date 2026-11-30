@@ -1,5 +1,6 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-import { getDatabase, ref, push, onChildAdded, query, limitToLast, serverTimestamp }
+import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getDatabase, ref, push, set, onValue, onDisconnect, onChildAdded, query, limitToLast, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
 // الاتصال بـ Firebase بدل خادم Socket.io
@@ -10,7 +11,8 @@ const app = initializeApp({
   projectId: 'my-new-chat-app-532c4',
   appId: '1:621626717073:web:c0ce047d95e9279dcea030'
 });
-const messagesRef = ref(getDatabase(app), 'messages');
+const db = getDatabase(app);
+const messagesRef = ref(db, 'messages');
 
 let username = '';
 const times = []; // لتحديث الوقت المعروض
@@ -31,6 +33,8 @@ window.joinChat = function () {
   username = name;
   document.getElementById('login').style.display = 'none';
   document.getElementById('chat-room').style.display = 'flex';
+
+  startPresence();
 
   // استقبال آخر الرسائل ثم الجديدة
   onChildAdded(query(messagesRef, limitToLast(100)), (snap) => {
@@ -118,3 +122,59 @@ emojiBtn.addEventListener('click', () => showEmojis(panel.hidden));
 messageInput.addEventListener('focus', () => showEmojis(false));
 document.getElementById('send').addEventListener('click', () => showEmojis(false));
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') showEmojis(false); });
+
+// المتصلون: دخول مجهول، ويُحذف الاسم تلقائيًا عند انقطاع الاتصال
+let myPresence = null;
+async function startPresence() {
+  try {
+    const { user } = await signInAnonymously(getAuth(app));
+    myPresence = ref(db, `online/${user.uid}`);
+    onValue(ref(db, '.info/connected'), async (snap) => {
+      if (!snap.val()) return;
+      try {
+        await onDisconnect(myPresence).remove();
+        await set(myPresence, { name: username });
+      } catch (err) {
+        console.error(err);
+      }
+    });
+    onValue(ref(db, 'online'), (snap) => {
+      const names = Object.values(snap.val() || {}).map((u) => u.name);
+      document.getElementById('count').textContent = names.length;
+      document.getElementById('users').replaceChildren(...names.map((name) => {
+        const li = document.createElement('li');
+        li.textContent = name;
+        return li;
+      }));
+    }, (err) => console.error(err));
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+// الضبط: الاسم وحجم الخط (يُحفظ الحجم على الجهاز)
+const settings = document.getElementById('settingsPanel');
+const newName = document.getElementById('newName');
+const fontSize = document.getElementById('fontSize');
+function applyFont(size) { document.getElementById('messages').style.fontSize = size; }
+try { fontSize.value = localStorage.getItem('fontSize') || '15.2px'; } catch { fontSize.value = '15.2px'; }
+if (!fontSize.value) fontSize.value = '15.2px';
+applyFont(fontSize.value);
+
+document.querySelectorAll('#nav button').forEach((button) => {
+  button.addEventListener('click', () => {
+    newName.value = username;
+    settings.returnValue = '';
+    document.getElementById(button.dataset.panel).showModal();
+  });
+});
+
+settings.addEventListener('close', () => {
+  if (settings.returnValue !== 'save') return;
+  applyFont(fontSize.value);
+  try { localStorage.setItem('fontSize', fontSize.value); } catch { /* التخزين معطل */ }
+  const name = newName.value.trim().slice(0, 20);
+  if (!name) return;
+  username = name;
+  if (myPresence) set(myPresence, { name }).catch(console.error);
+});

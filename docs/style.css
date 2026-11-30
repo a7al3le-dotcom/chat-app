@@ -174,3 +174,35 @@ body {
   font-size: 22px;
   cursor: pointer;
 }
+
+#nav {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+  padding: 2px;
+  background: #733e4c;
+}
+
+#nav button {
+  width: 86px;
+  height: 30px;
+  border: 1px solid #222;
+  border-radius: 2px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+dialog {
+  width: min(300px, calc(100vw - 24px));
+  max-height: 80dvh;
+  border: 1px solid #733e4c;
+  border-radius: 5px;
+}
+
+dialog h2 { margin: 0 0 8px; font-size: 15.2px; }
+dialog label { display: block; margin-bottom: 8px; }
+dialog button, dialog input, dialog select { font: inherit; }
+#users { margin: 0 0 8px; padding: 0; list-style: none; }
+#users li { padding: 4px 0; border-bottom: 1px solid lavender; unicode-bidi: plaintext; }
