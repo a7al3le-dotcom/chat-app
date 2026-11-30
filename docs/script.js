@@ -2,6 +2,9 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDatabase, ref, push, set, remove, onValue, onDisconnect, onChildAdded, onChildRemoved, query, limitToLast, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+import { forceWebSockets } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+forceWebSockets();
 
 // الاتصال بـ Firebase بدل خادم Socket.io
 const app = initializeApp({
