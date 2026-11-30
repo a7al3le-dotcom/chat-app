@@ -90,7 +90,9 @@ function ytInText(text) {
   }
   return null;
 }
-const ytThumb = (id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+const ytThumb = (id) => `https://img.youtube.com/vi/${id}/0.jpg`;
+// مقطع واحد يعمل في كل مرة: فتح آخر يعيد السابق زرًا، كالأصل
+let ytPlaying = null;
 function ytCard(id) {
   const button = el('button', 'ytb fa fa-youtube');
   button.type = 'button';
@@ -102,12 +104,16 @@ function ytCard(id) {
   img.src = ytThumb(id);
   button.appendChild(img);
   button.addEventListener('click', () => {
+    if (ytPlaying && ytPlaying.frame.isConnected) ytPlaying.frame.replaceWith(ytPlaying.button);
+    // مشغل يوتيوب الرسمي كما في الأصل: youtube.com/embed/ID بلا أي معاملات
     const frame = document.createElement('iframe');
-    frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`;
-    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.src = `https://www.youtube.com/embed/${id}`;
+    frame.allow = 'encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     frame.title = 'YouTube';
     button.replaceWith(frame);
+    ytPlaying = { frame, button };
   });
   return button;
 }
@@ -278,7 +284,6 @@ function drawUsers() {
   // الضغط على اسم يفتح محادثة خاصة
   $('users').replaceChildren(...entries.map(([uid, u]) => userRow(uid, u, () => {
     if (uid === myUid) return;
-    showPanel('privatePanel');
     openPeer(uid, u.name);
   })));
   filterList('users');
@@ -349,8 +354,9 @@ drawRooms();
 // إنشاء غرفة (بعد نشر القواعد)
 const roomMaker = $('roomMaker');
 $('newRoom').addEventListener('click', () => {
-  $('roomForm').reset();
-  setSwatch(roomMaker.querySelector('.swatch'), '#000000');
+  // لا يُمسح ما كُتب سابقًا؛ يُفرَّغ بعد الإنشاء فقط
+  const sw = roomMaker.querySelector('.swatch');
+  if (!sw.dataset.value) setSwatch(sw, '#000000');
   roomMaker.showModal();
 });
 $('roomForm').addEventListener('submit', (e) => {
@@ -366,6 +372,8 @@ $('roomForm').addEventListener('submit', (e) => {
   if (color) r.color = color.toLowerCase();
   const key = push(ref(db, 'roomlist')).key;
   set(ref(db, `roomlist/${key}`), r).then(() => {
+    $('roomForm').reset();
+    setSwatch(roomMaker.querySelector('.swatch'), '#000000');
     roomMaker.close();
     $('roomsPanel').close();
     openRoom(key);
@@ -494,6 +502,9 @@ function setSwatch(swatch, value) {
 document.querySelectorAll('.swatch').forEach((swatch) => {
   swatch.addEventListener('click', () => {
     hidePopups();
+    // داخل نافذة modal تبقى بقية الصفحة معطلة، فتُنقل اللوحة إليها
+    const host = swatch.closest('dialog');
+    (host && host.matches(':modal') ? host : document.body).appendChild(palette);
     swatchTarget = swatch;
     none.hidden = swatch.dataset.key !== 'b';
     const r = swatch.getBoundingClientRect();
@@ -533,6 +544,18 @@ document.querySelectorAll('.modal .mclose').forEach((button) => {
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') document.querySelectorAll('.panel[open], #replyBox[open]').forEach((p) => p.close(''));
+});
+// الضغط خارج النوافذ، كالأصل: منطقة الرسائل تغلق اللوحة الجانبية (لا الكتابة ولا الشريط السفلي)
+$('messages').addEventListener('click', () => document.querySelectorAll('.panel[open]').forEach((p) => p.close('')));
+// التعليقات تُغلق بأي ضغطة خارجها، وإنشاء الغرفة بالضغط على الخلفية
+document.addEventListener('pointerdown', (e) => {
+  if ($('replyBox').open && !e.target.closest('#replyBox, .popup')) $('replyBox').close();
+});
+$('roomMaker').addEventListener('click', (e) => {
+  const box = $('roomMaker');
+  if (e.target !== box) return;
+  const r = box.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) box.close();
 });
 
 // البحث في المتواجدين والغرف (رقم الغرفة #06 أيضًا)
@@ -769,51 +792,87 @@ ytInput.addEventListener('input', () => {
 });
 
 // ---------- الخاص: نسخة في صندوق المستقبل ونسخة في صندوق المرسل ----------
+// النافذة كالأصل: واحدة ظاهرة، تصغير (-) يخفيها، تكبير يمدها إلى 114 من الأسفل
 let peer = null;
+let peerName = '';
 const inbox = [];
 const unread = new Set();
+const hiddenPeers = new Set(); // «حذف» من القائمة على هذا الجهاز حتى تصل رسالة جديدة
+const drafts = new Map(); // ما لم يُرسل لكل شخص
+const pmWin = $('pmWin');
 const peerOf = (m) => (m.uid === myUid ? m.to : m.uid);
 
 function showUnread() {
-  $('unread').textContent = unread.size && !prefs.noAlerts ? `(${unread.size})` : '';
+  const n = prefs.noAlerts ? 0 : unread.size;
+  $('unread').textContent = n ? String(n) : '';
+  $('pmNav').classList.toggle('alert', n > 0);
 }
 
-// القائمة: من بيننا محادثة فقط
+// القائمة: من بيننا محادثة فقط، الأحدث أولًا
 function drawPeers() {
   const names = new Map();
   inbox.forEach((m) => {
     const uid = peerOf(m);
-    if (!uid || uid === myUid) return;
+    if (!uid || uid === myUid || hiddenPeers.has(uid)) return;
     if (m.uid !== myUid) names.set(uid, String(m.user || ''));
     else if (!names.has(uid)) names.set(uid, '');
   });
+  if (peer && !names.has(peer)) names.set(peer, peerName);
   names.forEach((name, uid) => { if (online[uid] && online[uid].name) names.set(uid, online[uid].name); });
-  const rows = [...names].map(([uid, name]) => userRow(uid, { ...(online[uid] || {}), name }, () => openPeer(uid, name)));
-  const list = $('peers');
-  list.replaceChildren(...rows);
-  list.hidden = Boolean(peer);
+  const rows = [...names].reverse().map(([uid, name]) => {
+    const cc = el('div', 'cc');
+    cc.classList.toggle('unread', unread.has(uid));
+    const del = el('button', 'del fa fa-times', 'حذف');
+    del.type = 'button';
+    del.addEventListener('click', () => closePeer(uid));
+    cc.append(userRow(uid, { ...(online[uid] || {}), name }, () => openPeer(uid, name)), del);
+    return cc;
+  });
+  $('peers').replaceChildren(...rows);
+  if (peer) drawPmHead();
+}
+
+function drawPmHead() {
+  const u = online[peer] || {};
+  const name = pmWin.querySelector('.pname');
+  name.textContent = String(u.name || peerName);
+  name.style.color = safeColor(u.c) || '';
+  name.style.backgroundColor = safeColor(u.b) || '';
+  pmWin.querySelector('.ustat').classList.toggle('idle', Number(u.s) === 3);
 }
 
 function openPeer(uid, name) {
+  const text = $('privateText');
+  if (peer && peer !== uid) drafts.set(peer, text.value);
+  if (peer !== uid) text.value = drafts.get(uid) || '';
   peer = uid;
-  document.querySelector('#privatePanel .title').textContent = `خاص: ${name}`;
-  $('privateForm').hidden = false;
+  peerName = String(name || '');
+  hiddenPeers.delete(uid);
   const box = $('private');
-  box.hidden = false;
   box.replaceChildren();
-  inbox.filter((m) => peerOf(m) === uid).forEach((m) => addRow(box, m, m.key, { youtube: true, forceScroll: true }));
+  inbox.filter((m) => peerOf(m) === uid).forEach((m) => addRow(box, m, m.key, { youtube: true }));
+  // كالأصل: فتح النافذة يخفي اللوحة الجانبية
+  document.querySelectorAll('.panel[open]').forEach((p) => p.close(''));
+  pmWin.hidden = false;
+  box.scrollTop = box.scrollHeight;
   unread.delete(uid);
   showUnread();
   drawPeers();
 }
-
-// بعد الإغلاق تعود قائمة الأشخاص
-$('privatePanel').addEventListener('close', () => {
-  peer = null;
-  document.querySelector('#privatePanel .title').textContent = 'الخاص';
-  $('privateForm').hidden = true;
-  $('private').hidden = true;
-  $('private').replaceChildren();
+function closePeer(uid) {
+  hiddenPeers.add(uid);
+  unread.delete(uid);
+  if (peer === uid) { drafts.set(uid, $('privateText').value); pmWin.hidden = true; peer = null; $('private').replaceChildren(); }
+  showUnread();
+  drawPeers();
+}
+pmWin.querySelector('.pmin').addEventListener('click', () => { hidePopups(); pmWin.hidden = true; });
+pmWin.querySelector('.pexpand').addEventListener('click', (e) => {
+  const big = pmWin.classList.toggle('big');
+  e.currentTarget.classList.toggle('fa-expand', !big);
+  e.currentTarget.classList.toggle('fa-compress', big);
+  const box = $('private');
+  box.scrollTop = box.scrollHeight;
 });
 
 function startPrivate() {
@@ -826,8 +885,11 @@ function startPrivate() {
     if (prefs.noPrivate && m.uid !== myUid) return;
     m.key = snap.key;
     inbox.push(m);
+    const fresh = m.uid !== myUid && Number(m.timestamp) > started - 60000;
+    if (fresh) hiddenPeers.delete(m.uid);
     if (peerOf(m) === peer) addRow($('private'), m, snap.key, { youtube: true });
-    else if (m.uid !== myUid && m.timestamp > started - 60000) { unread.add(m.uid); showUnread(); }
+    // تنبيه إذا لم تكن نافذته ظاهرة
+    if (fresh && (peerOf(m) !== peer || pmWin.hidden)) { unread.add(m.uid); showUnread(); }
     drawPeers();
   }, (err) => console.error(err));
   onChildRemoved(q, (snap) => {

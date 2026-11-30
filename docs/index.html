@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>دردشة رومشات</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body class="login-page">
   <div id="login">
@@ -35,7 +35,7 @@
     </div>
     <nav id="nav">
       <button type="button" class="fa fa-user" data-panel="usersPanel"><span id="count">0</span></button>
-      <button type="button" class="fa fa-comment" data-panel="privatePanel"><span id="unread"></span>خاص</button>
+      <button type="button" id="pmNav" class="fa fa-comment" data-panel="privatePanel"><span id="unread"></span>خاص</button>
       <button type="button" class="fa fa-users" data-panel="roomsPanel"><span></span>الغرف</button>
       <button type="button" class="fa fa-comments" data-panel="wallPanel"><span id="wallCount"></span>الحائط</button>
       <button type="button" class="fa fa-gear" data-panel="settingsPanel"><span></span>الضبط</button>
@@ -53,12 +53,6 @@
   <dialog id="privatePanel" class="panel">
     <header><span class="title">الخاص</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
     <div id="peers" class="list"></div>
-    <div id="private" class="list" hidden></div>
-    <form class="composer" id="privateForm" hidden>
-      <button type="button" class="emobtn" data-target="privateText" aria-label="الإيموجي" title="الإيموجي">🙂</button>
-      <textarea id="privateText" rows="1" dir="auto" maxlength="1000" placeholder="اكتب رسالتك هنا" enterkeyhint="send"></textarea>
-      <button class="send fa fa-send">إرسال</button>
-    </form>
   </dialog>
   <dialog id="roomsPanel" class="panel">
     <header><span class="title">غرف الدردشه</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
@@ -132,6 +126,22 @@
     </form>
   </dialog>
 
+  <!-- نافذة الخاص: أعلى اليسار، عرض 99.8% حتى 500، من 1 إلى 46% من الأسفل -->
+  <div id="pmWin" hidden>
+    <div class="phead">
+      <span class="pico fa fa-user" aria-hidden="true">&nbsp;</span>
+      <div class="puser"><span class="ustat"></span><span class="pic"></span><span class="pname"></span></div>
+      <button type="button" class="pexpand fa fa-expand" aria-label="تكبير" title="تكبير">&nbsp;&nbsp;</button>
+      <button type="button" class="pmin fa fa-minus" aria-label="تصغير" title="تصغير">&nbsp;&nbsp;</button>
+    </div>
+    <div id="private" class="list"></div>
+    <form class="composer" id="privateForm">
+      <button type="button" class="emobtn" data-target="privateText" aria-label="الإيموجي" title="الإيموجي">🙂</button>
+      <textarea id="privateText" rows="1" dir="auto" maxlength="1000" placeholder="اكتب رسالتك هنا" enterkeyhint="send"></textarea>
+      <button class="send fa fa-send" aria-label="إرسال">&nbsp;&nbsp;&nbsp;</button>
+    </form>
+  </div>
+
   <div id="ytModal" hidden>
     <div class="wy-box" role="dialog" aria-modal="true">
       <div class="wy-head"><div class="wy-title"><span class="fa fa-youtube"></span><span>ارسل مقطع الى الحائط</span></div><button type="button" class="wy-close fa fa-times" aria-label="إغلاق"></button></div>
@@ -142,6 +152,6 @@
     </div>
   </div>
 
-  <script type="module" src="script.js?v=10"></script>
+  <script type="module" src="script.js?v=11"></script>
 </body>
 </html>
