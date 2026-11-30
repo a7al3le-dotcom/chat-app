@@ -126,6 +126,9 @@ function addRow(box, msg, key, opts = {}) {
   if (!msg || typeof msg !== 'object') return null;
   const row = el('div', 'msg');
   if (key) row.dataset.key = key;
+  row.dataset.uid = String(msg.uid || '');
+  row.dataset.name = String(msg.user || '');
+  row.hidden = isIgnored(row.dataset);
   row.appendChild(el('div', 'pic'));
   const body = el('div', 'body');
   const head = el('div', 'head');
@@ -287,10 +290,45 @@ function drawUsers() {
   // الضغط على اسم يفتح محادثة خاصة
   $('users').replaceChildren(...entries.map(([uid, u]) => userRow(uid, u, () => {
     if (uid === myUid) return;
-    openPeer(uid, u.name);
+    openProfile(uid, u);
   })));
   filterList('users');
 }
+
+// ---------- بطاقة العضو ----------
+// التجاهل على هذا الجهاز حتى إغلاق الصفحة: uid ثم الاسم (رسائل العامة بلا uid)
+const ignored = new Map();
+function isIgnored({ uid, name }) {
+  return uid ? ignored.has(uid) : [...ignored.values()].includes(name);
+}
+let profileUid = null;
+let profileName = '';
+function openProfile(uid, u) {
+  profileUid = uid;
+  profileName = String(u.name || '');
+  const name = $('pfName');
+  name.textContent = profileName;
+  $('pfFlag').src = `flags/${typeof u.cc === 'string' && FLAGS.has(u.cc) ? u.cc : '--'}.png`;
+  const at = allRooms().find((r) => r.id === (u.room || 'general'));
+  $('pfRoom').textContent = at ? at.title : '';
+  $('pfMsg').textContent = typeof u.m === 'string' ? u.m.slice(0, 100) : '';
+  $('pfIgnore').textContent = ignored.has(uid) ? 'إلغاء التجاهل' : 'تجاهل';
+  $('profile').showModal();
+}
+$('profile').addEventListener('click', (e) => {
+  // الضغط على الخلفية أو زر الإغلاق
+  if (e.target === $('profile') || e.target.closest('header button')) $('profile').close();
+});
+$('pfPrivate').addEventListener('click', () => {
+  $('profile').close();
+  openPeer(profileUid, profileName);
+});
+$('pfIgnore').addEventListener('click', () => {
+  if (ignored.has(profileUid)) ignored.delete(profileUid);
+  else ignored.set(profileUid, profileName);
+  document.querySelectorAll('.msg[data-name]').forEach((row) => { row.hidden = isIgnored(row.dataset); });
+  $('profile').close();
+});
 
 // ---------- الغرف ----------
 const BUILTIN = [
@@ -885,7 +923,7 @@ function startPrivate() {
     const m = snap.val();
     if (!m || typeof m !== 'object') return;
     // تعطيل المحادثات الخاصة: لا تظهر رسائل الآخرين
-    if (prefs.noPrivate && m.uid !== myUid) return;
+    if (m.uid !== myUid && (prefs.noPrivate || ignored.has(m.uid))) return;
     m.key = snap.key;
     inbox.push(m);
     const fresh = m.uid !== myUid && Number(m.timestamp) > started - 60000;

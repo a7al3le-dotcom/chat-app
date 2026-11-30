@@ -11,7 +11,7 @@
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js">
   <title>دردشة رومشات</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body class="login-page">
   <div id="login">
@@ -158,6 +158,17 @@
     </div>
   </div>
 
-  <script type="module" src="script.js?v=12"></script>
+  <dialog id="profile">
+    <header><span id="pfName"></span><button type="button" class="fa fa-times" aria-label="إغلاق"></button></header>
+    <div class="pfpic"></div>
+    <div class="pfrow"><span><img id="pfFlag" alt=""></span><span id="pfRoom"></span></div>
+    <div id="pfMsg"></div>
+    <div class="pfacts">
+      <button type="button" id="pfPrivate" class="fa fa-comment">محادثه خاصه</button>
+      <button type="button" id="pfIgnore" class="fa fa-ban">تجاهل</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="script.js?v=13"></script>
 </body>
 </html>
