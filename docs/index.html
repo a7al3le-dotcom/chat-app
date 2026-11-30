@@ -5,32 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>دردشة رومشات</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
-<body>
+<body class="login-page">
   <div id="login">
-    <label for="username">أدخل اسمك المستعار:</label>
-    <input type="text" id="username" placeholder="اسم مستعار" required>
-    <button onclick="joinChat()">انضم الآن</button>
+    <div class="lhead">
+      <span class="ltitle">دردشة رومشات</span>
+      <button type="button" id="refresh" class="fa fa-refresh" aria-label="تحديث" title="تحديث"></button>
+    </div>
+    <div class="ltabs"><span class="ltab fa fa-user">دخول الزوار</span></div>
+    <form class="lpane" id="loginForm">
+      <input type="text" id="username" placeholder="أكتب الاسم المستعار" maxlength="20" required autocomplete="nickname">
+      <button>دخول</button>
+    </form>
+    <div class="lbar">
+      <span id="loginstat" class="lstat">...</span>
+      <span class="lcount fa fa-user"><span id="lcount">0</span></span>
+    </div>
+    <div id="lonline" class="list"></div>
   </div>
 
   <div id="chat-room" style="display:none;">
     <div id="messages"></div>
-    <div id="emojis" hidden></div>
     <div id="composer" class="composer">
       <button type="button" id="leave" class="fa fa-sign-out" aria-label="خروج" title="خروج">&nbsp;</button>
-      <button type="button" id="emojiBtn" aria-label="الإيموجي" title="الإيموجي" aria-expanded="false" aria-controls="emojis">🙂</button>
+      <button type="button" class="emobtn" data-target="message" aria-label="الإيموجي" title="الإيموجي">🙂</button>
       <textarea id="message" rows="1" dir="auto" placeholder="اكتب رسالتك هنا" maxlength="1000" enterkeyhint="send"></textarea>
-      <button id="send" class="send fa fa-send" onclick="sendMessage()">إرسال</button>
+      <button id="send" class="send fa fa-send">إرسال</button>
     </div>
     <nav id="nav">
       <button type="button" class="fa fa-user" data-panel="usersPanel"><span id="count">0</span></button>
       <button type="button" class="fa fa-comment" data-panel="privatePanel"><span id="unread"></span>خاص</button>
       <button type="button" class="fa fa-users" data-panel="roomsPanel"><span></span>الغرف</button>
-      <button type="button" class="fa fa-comments" data-panel="wallPanel"><span></span>الحائط</button>
+      <button type="button" class="fa fa-comments" data-panel="wallPanel"><span id="wallCount"></span>الحائط</button>
       <button type="button" class="fa fa-gear" data-panel="settingsPanel"><span></span>الضبط</button>
     </nav>
   </div>
+
+  <div id="emojis" class="popup" hidden></div>
+  <div id="palette" class="popup" hidden><div class="cells"></div></div>
 
   <dialog id="usersPanel" class="panel">
     <header><span class="title">المتواجدين</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
@@ -41,31 +54,94 @@
     <header><span class="title">الخاص</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
     <div id="peers" class="list"></div>
     <div id="private" class="list" hidden></div>
-    <form class="composer" id="privateForm" hidden><input type="text" maxlength="1000" placeholder="اكتب رسالتك هنا"><button class="send fa fa-send">إرسال</button></form>
+    <form class="composer" id="privateForm" hidden>
+      <button type="button" class="emobtn" data-target="privateText" aria-label="الإيموجي" title="الإيموجي">🙂</button>
+      <textarea id="privateText" rows="1" dir="auto" maxlength="1000" placeholder="اكتب رسالتك هنا" enterkeyhint="send"></textarea>
+      <button class="send fa fa-send">إرسال</button>
+    </form>
   </dialog>
   <dialog id="roomsPanel" class="panel">
     <header><span class="title">غرف الدردشه</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
-    <input type="search" class="search" data-list="rooms" placeholder=".. البحث">
+    <div class="roomtools">
+      <input type="search" class="search" data-list="rooms" placeholder="البحث عن رقم الغرفه #..">
+      <button type="button" id="newRoom" class="fa fa-plus" hidden>غرفه جديدة</button>
+    </div>
     <div id="rooms" class="list"></div>
   </dialog>
   <dialog id="wallPanel" class="panel">
     <header><span class="title">الحائط</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
     <div id="wall" class="list"></div>
-    <form class="composer" id="wallForm"><input type="text" maxlength="1000" placeholder="اكتب منشورك"><button class="send fa fa-send">نشر</button></form>
+    <form class="composer" id="wallForm">
+      <button type="button" id="ytBtn" class="tool fa fa-youtube" aria-label="يوتيوب" title="بحث يوتيوب"></button>
+      <button type="button" class="emobtn" data-target="wallText" aria-label="الإيموجي" title="الإيموجي">🙂</button>
+      <textarea id="wallText" rows="1" dir="auto" maxlength="1000" placeholder="اكتب رسالتك هنا" enterkeyhint="send"></textarea>
+      <button class="send fa fa-send">إرسال</button>
+    </form>
   </dialog>
   <dialog id="settingsPanel" class="panel">
-    <header><span class="title">الضبط</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
-    <form method="dialog" class="settings">
-      <label><input type="text" id="newName" maxlength="20"><span>الاسم</span></label>
-      <label><select id="fontSize">
-        <option value="13.68px">صغير</option>
-        <option value="15.2px">عادي</option>
-        <option value="18px">كبير</option>
-      </select><span>حجم الخط</span></label>
-      <button value="save">حفظ</button>
+    <header><span class="title">الإعدادات</span><button type="button" class="close fa fa-times" aria-label="إغلاق"></button></header>
+    <div class="settings">
+      <div class="profile">
+        <div class="top">
+          <div class="avatar" aria-hidden="true"></div>
+          <div class="colors">
+            <div class="crow"><button type="button" class="swatch" data-key="c" aria-label="لون الإسم"></button><span class="lbl">لون الإسم</span></div>
+            <div class="crow"><button type="button" class="swatch" data-key="t" aria-label="لون الخط"></button><span class="lbl">لون الخط</span></div>
+            <div class="crow"><button type="button" class="swatch" data-key="b" aria-label="لون الخلفيه"></button><span class="lbl lbl1">لون الخلفيه</span></div>
+          </div>
+        </div>
+        <div class="frow"><textarea id="newName" maxlength="20" dir="auto"></textarea><span class="lbl">الزخرفه</span></div>
+        <div class="frow"><textarea id="statusLine" maxlength="100" dir="auto"></textarea><span class="lbl">الحاله</span></div>
+        <button type="button" id="saveSettings" class="save"><span class="fa fa-edit"></span> حـفـظ التغيرات</button>
+      </div>
+      <select id="zoom">
+        <option value="1">%100 - حجم الخطوط</option>
+        <option value="1.2">%120 - حجم الخطوط</option>
+        <option value="1.1">%110 - حجم الخطوط</option>
+        <option value="1.05">%105 - حجم الخطوط</option>
+        <option value="0.95">%95 - حجم الخطوط</option>
+        <option value="0.9">%90 - حجم الخطوط</option>
+      </select>
+      <button type="button" class="toggle" data-opt="noPrivate" data-on="تعطيل المحادثات الخاصه" data-off="تفعيل المحادثات الخاصه"><span class="fa fa-comment"></span><b></b></button>
+      <button type="button" class="toggle" data-opt="noAlerts" data-on="تعطيل التنبيهات" data-off="تفعيل التنبيهات"><span class="fa fa-envelope-o"></span><b></b></button>
+      <button type="button" class="toggle" data-opt="noWall" data-on="تعطيل إشعارات الحائط" data-off="تفعيل إشعارات الحائط"><span class="fa fa-comments"></span><b></b></button>
+      <div class="grow"></div>
+      <button type="button" id="logout" class="logout"><span class="fa fa-sign-out"></span>تسجيل خروج</button>
+    </div>
+  </dialog>
+
+  <dialog id="replyBox" class="modal">
+    <div class="mhead"><button type="button" class="mclose fa fa-times" aria-label="إغلاق"></button><span class="mtitle fa fa-comments">التعليقات</span></div>
+    <div class="rpost"></div>
+    <div id="replies" class="list"></div>
+    <form class="composer" id="replyForm">
+      <button type="button" class="emobtn" data-target="replyText" aria-label="الإيموجي" title="الإيموجي">🙂</button>
+      <textarea id="replyText" rows="1" dir="auto" maxlength="1000" placeholder="اكتب رسالتك هنا" enterkeyhint="send"></textarea>
+      <button class="send fa fa-send" aria-label="إرسال">&nbsp;&nbsp;&nbsp;</button>
     </form>
   </dialog>
 
-  <script type="module" src="script.js?v=9"></script>
+  <dialog id="roomMaker" class="modal">
+    <div class="mhead"><button type="button" class="mclose fa fa-times" aria-label="إغلاق"></button><span class="mtitle fa fa-comments">إنشاء غرفه جديدة</span></div>
+    <form id="roomForm" class="mbody">
+      <input type="text" id="rTitle" placeholder="عنوان الغرفه" maxlength="40" required>
+      <input type="text" id="rAbout" placeholder="الوصف" maxlength="100">
+      <input type="number" id="rMax" placeholder="حجم الغرفه من 2 إلى 1000" min="2" max="1000">
+      <button type="button" class="swatch big" data-key="room" aria-label="لون الغرفه"></button>
+      <button class="make"><span class="fa fa-plus"></span>إنشاء الغرفه</button>
+    </form>
+  </dialog>
+
+  <div id="ytModal" hidden>
+    <div class="wy-box" role="dialog" aria-modal="true">
+      <div class="wy-head"><div class="wy-title"><span class="fa fa-youtube"></span><span>ارسل مقطع الى الحائط</span></div><button type="button" class="wy-close fa fa-times" aria-label="إغلاق"></button></div>
+      <div class="wy-body">
+        <div class="wy-search"><span class="fa fa-search"></span><input type="search" autocomplete="off" placeholder="...البحث في اليوتيوب" maxlength="300"><span class="wy-count"></span></div>
+        <div class="wy-results"><div class="wy-state">اكتب كلمة البحث</div></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="script.js?v=10"></script>
 </body>
 </html>

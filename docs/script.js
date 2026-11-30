@@ -1,6 +1,6 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getDatabase, ref, push, set, onValue, onDisconnect, onChildAdded, query, limitToLast, serverTimestamp }
+import { getDatabase, ref, push, set, remove, onValue, onDisconnect, onChildAdded, onChildRemoved, query, limitToLast, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
 // الاتصال بـ Firebase بدل خادم Socket.io
@@ -14,6 +14,47 @@ const app = initializeApp({
 const db = getDatabase(app);
 const messagesRef = ref(db, 'messages');
 
+// بحث يوتيوب عبر وسيط يحفظ المفتاح عنده: GET ?q= ← {items:[{thumbnail,title,channel,duration,url}]}
+const YT_SEARCH_URL = 'https://chat-yt-search.a7-al3le.workers.dev/';
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+
+// ---------- إعدادات محفوظة على الجهاز ----------
+const COLOR_RE = /^#[0-9a-f]{6}$/i;
+const safeColor = (v) => (typeof v === 'string' && COLOR_RE.test(v) ? v : '');
+let prefs = {};
+try { prefs = JSON.parse(localStorage.getItem('prefs') || '{}') || {}; } catch { prefs = {}; }
+function savePrefs() { try { localStorage.setItem('prefs', JSON.stringify(prefs)); } catch { /* التخزين معطل */ } }
+const myStyle = () => {
+  const s = {};
+  ['c', 'b', 't'].forEach((k) => { if (safeColor(prefs[k])) s[k] = prefs[k].toLowerCase(); });
+  return s;
+};
+function applyZoom() {
+  const z = ['1', '1.2', '1.1', '1.05', '0.95', '0.9'].includes(prefs.zoom) ? prefs.zoom : '1';
+  document.body.style.setProperty('--z', z);
+  $('zoom').value = z;
+}
+applyZoom();
+
+// الدولة من المنطقة الزمنية للجهاز فقط، بلا أي خدمة خارجية
+const TZ_CC = {
+  'Africa/Tripoli': 'ly', 'Asia/Riyadh': 'sa', 'Asia/Kuwait': 'kw', 'Asia/Baghdad': 'iq', 'Asia/Amman': 'jo',
+  'Asia/Dubai': 'ae', 'Asia/Qatar': 'qa', 'Asia/Bahrain': 'bh', 'Asia/Muscat': 'om', 'Asia/Aden': 'ye',
+  'Africa/Cairo': 'eg', 'Africa/Tunis': 'tn', 'Africa/Algiers': 'dz', 'Africa/Casablanca': 'ma', 'Africa/El_Aaiun': 'ma',
+  'Africa/Khartoum': 'sd', 'Asia/Damascus': 'sy', 'Asia/Beirut': 'lb', 'Asia/Gaza': 'ps', 'Asia/Hebron': 'ps',
+  'Africa/Nouakchott': 'mr', 'Africa/Djibouti': 'dj', 'Africa/Mogadishu': 'so', 'Indian/Comoro': 'km'
+};
+const FLAGS = new Set(Object.values(TZ_CC));
+let myCC = '';
+try { myCC = TZ_CC[Intl.DateTimeFormat().resolvedOptions().timeZone] || ''; } catch { myCC = ''; }
+
 let username = '';
 const times = []; // لتحديث الوقت المعروض
 
@@ -24,70 +65,324 @@ function relTime(ts) {
   const h = Math.floor(m / 60); if (h < 24) return h + 'س';
   return Math.floor(h / 24) + 'ي';
 }
-setInterval(() => times.forEach(({ el, ts }) => { if (el.isConnected) el.textContent = relTime(ts); }), 15000);
+setInterval(() => times.forEach(({ el: node, ts }) => { if (node.isConnected) node.textContent = relTime(ts); }), 15000);
 
-// عندما ينضم المستخدم
-window.joinChat = function () {
-  const name = document.getElementById('username').value.trim().slice(0, 20);
-  if (!name || username) return;
-  username = name;
-  document.getElementById('login').style.display = 'none';
-  document.getElementById('chat-room').style.display = 'flex';
-
-  openRoom('general');
-  startPresence();
-};
-
-// صف رسالة واحد، يستخدم في الغرف والحائط والخاص
-function addRow(box, msg) {
-  const el = document.createElement('div');
-  el.className = 'msg';
-  const add = (parent, className, value = '') => {
-    const node = document.createElement('div');
-    node.className = className;
-    node.textContent = value;
-    parent.appendChild(node);
-    return node;
-  };
-  add(el, 'pic');
-  const body = add(el, 'body');
-  const head = add(body, 'head');
-  add(head, 'user', msg.user);
-  const ts = Number(msg.timestamp);
-  if (ts) times.push({ el: add(head, 'time', relTime(ts)), ts });
-  add(body, 'text', msg.text);
-  box.appendChild(el);
-  box.scrollTop = box.scrollHeight;
+// ---------- يوتيوب: المعرّف من رابط موثوق فقط ----------
+const YT_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be', 'www.youtu.be', 'youtube-nocookie.com', 'www.youtube-nocookie.com']);
+const YT_ID = /^[A-Za-z0-9_-]{11}$/;
+function ytFromUrl(raw) {
+  let u;
+  try { u = new URL(raw); } catch { return null; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  if (!YT_HOSTS.has(u.hostname.toLowerCase())) return null;
+  const parts = u.pathname.split('/').filter(Boolean);
+  let id = null;
+  if (u.hostname.toLowerCase().endsWith('youtu.be')) id = parts[0];
+  else if (parts[0] === 'watch') id = u.searchParams.get('v');
+  else if (['embed', 'shorts', 'live', 'v'].includes(parts[0])) id = parts[1];
+  return id && YT_ID.test(id) ? id : null;
+}
+// أول رابط يوتيوب في النص، ومعه نص الرابط نفسه
+function ytInText(text) {
+  for (const m of String(text).matchAll(/https?:\/\/[^\s<>"']+/gi)) {
+    const id = ytFromUrl(m[0]);
+    if (id) return { id, url: m[0] };
+  }
+  return null;
+}
+const ytThumb = (id) => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+function ytCard(id) {
+  const button = el('button', 'ytb fa fa-youtube');
+  button.type = 'button';
+  button.setAttribute('aria-label', 'تشغيل المقطع');
+  const img = el('img');
+  img.alt = '';
+  img.loading = 'lazy';
+  img.referrerPolicy = 'no-referrer';
+  img.src = ytThumb(id);
+  button.appendChild(img);
+  button.addEventListener('click', () => {
+    const frame = document.createElement('iframe');
+    frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`;
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.title = 'YouTube';
+    button.replaceWith(frame);
+  });
+  return button;
 }
 
-// الغرف: العامة تبقى في messages
-const ROOMS = { general: 'العامة', sport: 'رياضة', libya: 'ليبيا' };
+// ---------- صف رسالة واحد: الغرف والحائط والخاص والتعليقات ----------
+function addRow(box, msg, key, opts = {}) {
+  if (!msg || typeof msg !== 'object') return null;
+  const row = el('div', 'msg');
+  if (key) row.dataset.key = key;
+  row.appendChild(el('div', 'pic'));
+  const body = el('div', 'body');
+  const head = el('div', 'head');
+  const user = el('div', 'user', String(msg.user || ''));
+  if (safeColor(msg.c)) user.style.color = msg.c;
+  if (safeColor(msg.b)) user.style.backgroundColor = msg.b;
+  head.appendChild(user);
+  const ts = Number(msg.timestamp);
+  if (ts) { const t = el('div', 'time', relTime(ts)); head.appendChild(t); times.push({ el: t, ts }); }
+  const text = el('div', 'text');
+  if (safeColor(msg.t)) text.style.color = msg.t;
+  const raw = String(msg.text || '');
+  const yt = opts.youtube ? ytInText(raw) : null;
+  const rest = yt ? raw.replace(yt.url, '').trim() : raw;
+  if (rest) text.appendChild(el('span', 'line', rest));
+  if (yt) text.appendChild(ytCard(yt.id));
+  if (opts.acts) text.appendChild(opts.acts(key, row));
+  body.append(head, text);
+  row.appendChild(body);
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  box.appendChild(row);
+  if (atBottom || opts.forceScroll) box.scrollTop = box.scrollHeight;
+  return row;
+}
+function removeRow(box, key) {
+  [...box.children].forEach((row) => { if (row.dataset.key === key) row.remove(); });
+}
+
+// ---------- دخول مجهول عند فتح الصفحة: قائمة المتصلين قبل الدخول ----------
+let myUid = null;
+let resolveSignedIn;
+const signedIn = new Promise((resolve) => { resolveSignedIn = resolve; });
+// القواعد الجديدة: قراءة roomlist لا تنجح إلا بعد نشرها
+let v2 = false;
+let resolveProbe;
+const probed = new Promise((resolve) => { resolveProbe = resolve; });
+setTimeout(() => resolveProbe(), 8000);
+
+let online = {};
+let userRooms = [];
+
+(async () => {
+  try {
+    const { user } = await signInAnonymously(getAuth(app));
+    myUid = user.uid;
+    resolveSignedIn();
+  } catch (err) {
+    console.error(err);
+    $('loginstat').textContent = 'غير متصل';
+    $('loginstat').classList.add('off');
+    return;
+  }
+  onValue(ref(db, '.info/connected'), (snap) => {
+    $('loginstat').textContent = snap.val() ? 'متصل' : 'غير متصل';
+    $('loginstat').classList.toggle('off', !snap.val());
+  });
+  onValue(ref(db, 'roomlist'), (snap) => {
+    v2 = true;
+    resolveProbe();
+    userRooms = [];
+    snap.forEach((child) => {
+      const r = child.val();
+      if (r && typeof r.title === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(child.key)) userRooms.push({ id: child.key, ...r });
+    });
+    userRooms.sort((a, b) => (Number(a.created) || 0) - (Number(b.created) || 0));
+    showV2();
+    drawRooms();
+  }, () => { v2 = false; resolveProbe(); });
+  onValue(ref(db, 'online'), (snap) => {
+    online = snap.val() || {};
+    drawUsers();
+    drawRooms();
+    drawPeers();
+  }, (err) => console.error(err));
+})();
+
+// ما يحتاج القواعد الجديدة يظهر بعد نشرها فقط
+function showV2() {
+  $('newRoom').hidden = !v2;
+  document.querySelectorAll('.acts').forEach((a) => { a.hidden = !v2; });
+}
+
+// ---------- شاشة الدخول ----------
+$('refresh').addEventListener('click', () => location.reload());
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = $('username').value.replace(/\s+/g, ' ').trim().slice(0, 20);
+  if (!name || username) return;
+  username = name;
+  document.body.classList.remove('login-page');
+  $('chat-room').style.display = 'flex';
+  openRoom('general');
+  await signedIn;
+  await probed;
+  startPresence();
+  startWall();
+  startPrivate();
+});
+
+// ---------- المتصلون ----------
+let myPresence = null;
+const isIdle = () => document.visibilityState === 'hidden';
+function presenceData() {
+  const data = { name: username };
+  if (!v2) return data;
+  Object.assign(data, myStyle());
+  const m = String(prefs.m || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+  if (m) data.m = m;
+  if (myCC) data.cc = myCC;
+  data.s = isIdle() ? 3 : 0;
+  data.room = room;
+  return data;
+}
+function writePresence() {
+  if (myPresence) set(myPresence, presenceData()).catch(console.error);
+}
+function startPresence() {
+  myPresence = ref(db, `online/${myUid}`);
+  onValue(ref(db, '.info/connected'), async (snap) => {
+    if (!snap.val()) return;
+    try {
+      await onDisconnect(myPresence).remove();
+      await set(myPresence, presenceData());
+    } catch (err) {
+      console.error(err);
+    }
+  });
+  document.addEventListener('visibilitychange', () => { if (v2) writePresence(); });
+}
+
+// صف شخص في المتواجدين والخاص وشاشة الدخول
+function userRow(uid, u, onClick) {
+  const row = el(onClick ? 'button' : 'div', 'urow');
+  if (onClick) { row.type = 'button'; row.addEventListener('click', onClick); }
+  const stat = el('span', 'ustat');
+  if (Number(u.s) === 3) stat.classList.add('idle');
+  const di2 = el('span', 'di2');
+  const line = el('span', 'uname');
+  line.style.display = 'block';
+  const name = el('span', '', String(u.name || ''));
+  if (safeColor(u.c)) name.style.color = u.c;
+  if (safeColor(u.b)) name.style.backgroundColor = u.b;
+  line.appendChild(name);
+  const msg = el('span', 'umsg', typeof u.m === 'string' ? u.m.slice(0, 100) : '');
+  msg.style.display = 'block';
+  di2.append(line, msg);
+  const flag = el('img', 'flag');
+  flag.alt = '';
+  flag.src = `flags/${typeof u.cc === 'string' && FLAGS.has(u.cc) ? u.cc : '--'}.png`;
+  row.append(stat, el('span', 'pic'), di2, flag);
+  return row;
+}
+
+function drawUsers() {
+  const entries = Object.entries(online).filter(([, u]) => u && typeof u.name === 'string');
+  $('count').textContent = entries.length;
+  $('lcount').textContent = entries.length;
+  $('lonline').replaceChildren(...entries.map(([uid, u]) => userRow(uid, u, null)));
+  // الضغط على اسم يفتح محادثة خاصة
+  $('users').replaceChildren(...entries.map(([uid, u]) => userRow(uid, u, () => {
+    if (uid === myUid) return;
+    showPanel('privatePanel');
+    openPeer(uid, u.name);
+  })));
+  filterList('users');
+}
+
+// ---------- الغرف ----------
+const BUILTIN = [
+  { id: 'general', title: 'العامة', about: '', max: 40 },
+  { id: 'sport', title: 'رياضة', about: '', max: 40 },
+  { id: 'libya', title: 'ليبيا', about: '', max: 40 }
+];
 let room = 'general';
 let roomRef = messagesRef;
-let stopRoom = null;
+let stopRoom = [];
+const allRooms = () => [...BUILTIN, ...userRooms];
+const roomCount = (id) => Object.values(online).filter((u) => u && (u.room || 'general') === id).length;
 
 async function openRoom(id) {
-  if (stopRoom) stopRoom();
-  stopRoom = null;
+  stopRoom.forEach((stop) => stop());
+  stopRoom = [];
   room = id;
   roomRef = id === 'general' ? messagesRef : ref(db, `rooms/${id}`);
-  const box = document.getElementById('messages');
+  const box = $('messages');
   box.replaceChildren();
   if (id !== 'general') await signedIn;
   // تغيرت الغرفة أثناء الانتظار
-  if (room !== id || stopRoom) return;
-  stopRoom = onChildAdded(query(roomRef, limitToLast(100)), (snap) => addRow(box, snap.val()), (err) => {
-    console.error(err);
-    alert('تعذر تحميل الرسائل');
-  });
+  if (room !== id || stopRoom.length) return;
+  const q = query(roomRef, limitToLast(100));
+  stopRoom = [
+    onChildAdded(q, (snap) => addRow(box, snap.val(), snap.key), (err) => {
+      console.error(err);
+      alert('تعذر تحميل الرسائل');
+    }),
+    onChildRemoved(q, (snap) => removeRow(box, snap.key))
+  ];
+  if (v2) writePresence();
+  drawRooms();
 }
 
-// إرسال الرسالة
-window.sendMessage = function () {
-  const input = document.getElementById('message');
+function drawRooms() {
+  const list = $('rooms');
+  list.replaceChildren(...allRooms().map((r, i) => {
+    const max = Math.min(1000, Math.max(2, Number(r.max) || 40));
+    const count = roomCount(r.id);
+    const button = el('button', 'room');
+    button.type = 'button';
+    const thumb = el('span', 'thumb');
+    thumb.appendChild(el('span', 'hash', '#' + String(i + 1).padStart(2, '0')));
+    const info = el('span', 'info');
+    const line = el('span', 'line');
+    const name = el('span', 'rname', String(r.title).slice(0, 40));
+    if (safeColor(r.color)) name.style.color = r.color;
+    line.append(el('span', 'st'), name, el('span', 'uc', `${count}/${max}`));
+    info.append(line, el('span', 'about', typeof r.about === 'string' ? r.about.slice(0, 100) : ''));
+    button.append(thumb, info);
+    button.setAttribute('aria-current', String(r.id === room));
+    button.addEventListener('click', () => {
+      if (r.id !== room && count >= max) { alert('الغرفة ممتلئة'); return; }
+      $('roomsPanel').close();
+      if (r.id !== room) openRoom(r.id);
+    });
+    return button;
+  }));
+  filterList('rooms');
+}
+drawRooms();
+
+// إنشاء غرفة (بعد نشر القواعد)
+const roomMaker = $('roomMaker');
+$('newRoom').addEventListener('click', () => {
+  $('roomForm').reset();
+  setSwatch(roomMaker.querySelector('.swatch'), '#000000');
+  roomMaker.showModal();
+});
+$('roomForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const title = $('rTitle').value.replace(/\s+/g, ' ').trim().slice(0, 40);
+  const about = $('rAbout').value.replace(/\s+/g, ' ').trim().slice(0, 100);
+  const max = Math.round(Number($('rMax').value) || 40);
+  if (!title || !v2 || !myUid) return;
+  if (max < 2 || max > 1000) { alert('حجم الغرفه من 2 إلى 1000'); return; }
+  const r = { uid: myUid, title, max, created: serverTimestamp() };
+  if (about) r.about = about;
+  const color = safeColor(roomMaker.querySelector('.swatch').dataset.value);
+  if (color) r.color = color.toLowerCase();
+  const key = push(ref(db, 'roomlist')).key;
+  set(ref(db, `roomlist/${key}`), r).then(() => {
+    roomMaker.close();
+    $('roomsPanel').close();
+    openRoom(key);
+  }).catch((err) => {
+    console.error(err);
+    alert('لم تُنشأ الغرفة');
+  });
+});
+
+// ---------- إرسال رسالة الغرفة ----------
+function sendMessage() {
+  const input = $('message');
   const text = input.value.replace(/[\r\n]+/g, ' ').trim().slice(0, 1000);
   if (!text || !username) return;
+  // messages مفتوحة للكتابة فتقبل الألوان دائمًا، والغرف الأخرى بعد نشر القواعد
   const post = { user: username, text, timestamp: serverTimestamp() };
+  if (room === 'general' || v2) Object.assign(post, myStyle());
   if (room !== 'general') {
     if (!myUid) return;
     post.uid = myUid;
@@ -98,114 +393,134 @@ window.sendMessage = function () {
     input.value = text;
     alert('لم تُرسل الرسالة');
   });
-};
+}
+$('send').addEventListener('click', () => { hidePopups(); sendMessage(); });
 
 // Enter يرسل دائمًا، بلا أسطر جديدة
-document.getElementById('message').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
-    e.preventDefault();
-    window.sendMessage();
-  }
+document.querySelectorAll('textarea[enterkeyhint=send]').forEach((box) => {
+  box.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault();
+      if (box.form) box.form.requestSubmit();
+      else sendMessage();
+    }
+  });
 });
+['newName', 'statusLine'].forEach((id) => $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); }));
 
 // زر الخروج: يعيد إلى شاشة الدخول ويقطع الاتصال
-document.getElementById('leave').addEventListener('click', () => location.reload());
+async function leave() {
+  try { if (myPresence) await remove(myPresence); } catch { /* يُحذف عند الانقطاع */ }
+  location.reload();
+}
+$('leave').addEventListener('click', leave);
+$('logout').addEventListener('click', leave);
 
-// لوحة الإيموجي
+// ---------- النوافذ الصغيرة: الإيموجي والألوان ----------
 const EMOJIS = ('😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😇 🥰 😍 🤩 😘 😋 😜 🤪 🤑 🤗 🤭 🤔 🤐 😐 😶 😏 😒 🙄 😬 ' +
   '😌 😔 😪 😴 😷 🤒 🥵 🥶 😵 🤯 🥳 😎 🤓 😕 🙁 😮 😲 😳 🥺 😢 😭 😱 😞 😩 😤 😡 🤬 💀 💩 👻 ' +
   '❤️ 🧡 💛 💚 💙 💜 🖤 💔 💕 💯 🔥 ✨ 🌹 🌷 🎉 🎁 👍 👎 👌 ✌️ 🤝 👏 🙌 🙏 💪 👋 ☕ ⚽').split(' ');
-const panel = document.getElementById('emojis');
-const emojiBtn = document.getElementById('emojiBtn');
-const messageInput = document.getElementById('message');
+const emojis = $('emojis');
+const palette = $('palette');
+let emojiTarget = null;
+let swatchTarget = null;
 
-function showEmojis(open) {
-  panel.hidden = !open;
-  emojiBtn.setAttribute('aria-expanded', String(open));
+function hidePopups() { emojis.hidden = true; palette.hidden = true; }
+// النافذة تبدأ من زاوية الزر وتبقى داخل الشاشة
+function place(popup, x, y) {
+  popup.hidden = false;
+  const w = popup.offsetWidth; const h = popup.offsetHeight;
+  popup.style.left = Math.max(0, Math.min(x, innerWidth - w)) + 'px';
+  popup.style.top = Math.max(0, Math.min(y, innerHeight - h)) + 'px';
 }
 
 EMOJIS.forEach((emoji) => {
-  const button = document.createElement('button');
+  const button = el('button', '', emoji);
   button.type = 'button';
-  button.textContent = emoji;
   button.addEventListener('click', () => {
+    const box = emojiTarget;
+    if (!box) return;
     // يُدرج عند موضع المؤشر دون تجاوز حد الطول
-    const { selectionStart, selectionEnd, value } = messageInput;
-    if (value.length - (selectionEnd - selectionStart) + emoji.length > 1000) return;
-    messageInput.setRangeText(emoji, selectionStart, selectionEnd, 'end');
+    const { selectionStart, selectionEnd, value } = box;
+    if (value.length - (selectionEnd - selectionStart) + emoji.length > box.maxLength) return;
+    box.setRangeText(emoji, selectionStart, selectionEnd, 'end');
   });
-  panel.appendChild(button);
+  emojis.appendChild(button);
+});
+document.querySelectorAll('.emobtn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = $(btn.dataset.target);
+    if (!emojis.hidden && emojiTarget === target) { hidePopups(); return; }
+    hidePopups();
+    emojiTarget = target;
+    const r = btn.getBoundingClientRect();
+    place(emojis, r.left, r.bottom - 310);
+  });
 });
 
-emojiBtn.addEventListener('click', () => showEmojis(panel.hidden));
-messageInput.addEventListener('focus', () => showEmojis(false));
-document.getElementById('send').addEventListener('click', () => showEmojis(false));
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') showEmojis(false); });
-
-// المتصلون: دخول مجهول، ويُحذف الاسم تلقائيًا عند انقطاع الاتصال
-let myPresence = null;
-let myUid = null;
-let resolveSignedIn;
-const signedIn = new Promise((resolve) => { resolveSignedIn = resolve; });
-async function startPresence() {
-  try {
-    const { user } = await signInAnonymously(getAuth(app));
-    myUid = user.uid;
-    resolveSignedIn();
-    startWall();
-    startPrivate();
-    myPresence = ref(db, `online/${user.uid}`);
-    onValue(ref(db, '.info/connected'), async (snap) => {
-      if (!snap.val()) return;
-      try {
-        await onDisconnect(myPresence).remove();
-        await set(myPresence, { name: username });
-      } catch (err) {
-        console.error(err);
-      }
-    });
-    onValue(ref(db, 'online'), (snap) => {
-      online = snap.val() || {};
-      const entries = Object.entries(online);
-      document.getElementById('count').textContent = entries.length;
-      // الضغط على اسم يفتح محادثة خاصة
-      document.getElementById('users').replaceChildren(...entries.map(([uid, u]) =>
-        userRow(u.name, () => {
-          if (uid === myUid) return;
-          showPanel('privatePanel');
-          openPeer(uid, u.name);
-        })));
-      filterList('users');
-      drawPeers();
-    }, (err) => console.error(err));
-  } catch (err) {
-    console.error(err);
-  }
+// لوحة الألوان: 40×40 لكل لون
+const levels = [0x3e, 0x8e, 0xde];
+const COLORS = [];
+levels.forEach((r) => levels.forEach((g) => levels.forEach((b) => {
+  [0, 15, 30, 45, 60, 70].forEach((d) => {
+    COLORS.push('#' + [r, g, b].map((v) => Math.max(0, v - d).toString(16).padStart(2, '0')).join(''));
+  });
+})));
+COLORS.push('#ffffff', '#cccccc', '#999999', '#666666', '#333333', '#000000');
+const cells = palette.querySelector('.cells');
+const none = el('button', 'none');
+none.type = 'button';
+none.title = 'بدون';
+none.dataset.value = '';
+cells.appendChild(none);
+COLORS.forEach((c) => {
+  const cell = el('button');
+  cell.type = 'button';
+  cell.style.backgroundColor = c;
+  cell.dataset.value = c;
+  cells.appendChild(cell);
+});
+cells.addEventListener('click', (e) => {
+  const cell = e.target.closest('button');
+  if (!cell || !swatchTarget) return;
+  setSwatch(swatchTarget, cell.dataset.value);
+  hidePopups();
+});
+function setSwatch(swatch, value) {
+  const v = safeColor(value);
+  swatch.dataset.value = v;
+  swatch.style.backgroundColor = v || 'transparent';
 }
+document.querySelectorAll('.swatch').forEach((swatch) => {
+  swatch.addEventListener('click', () => {
+    hidePopups();
+    swatchTarget = swatch;
+    none.hidden = swatch.dataset.key !== 'b';
+    const r = swatch.getBoundingClientRect();
+    place(palette, r.left - 260, r.top);
+  });
+});
+document.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.popup, .emobtn, .swatch')) return;
+  hidePopups();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hidePopups(); });
 
-// الضبط: الاسم وحجم الخط (يُحفظ الحجم على الجهاز)
-const settings = document.getElementById('settingsPanel');
-const newName = document.getElementById('newName');
-const fontSize = document.getElementById('fontSize');
-function applyFont(size) { document.getElementById('messages').style.fontSize = size; }
-try { fontSize.value = localStorage.getItem('fontSize') || '15.2px'; } catch { fontSize.value = '15.2px'; }
-if (!fontSize.value) fontSize.value = '15.2px';
-applyFont(fontSize.value);
-
-// لوحة واحدة مفتوحة في كل مرة، والضغط على زرها ثانيةً يغلقها
+// ---------- اللوحات: واحدة مفتوحة في كل مرة، والضغط على زرها ثانيةً يغلقها ----------
 function showPanel(id) {
   document.querySelectorAll('.panel[open]').forEach((p) => { if (p.id !== id) p.close(''); });
-  const panel = document.getElementById(id);
+  const panel = $(id);
   if (panel.open) return;
-  if (id === 'settingsPanel') { newName.value = username; settings.returnValue = ''; }
+  if (id === 'settingsPanel') fillSettings();
   panel.show();
   if (id === 'privatePanel') drawPeers();
+  if (id === 'wallPanel') { wallUnread = 0; showWallCount(); }
   const list = panel.querySelector('.list:not([hidden])');
   if (id === 'wallPanel') list.scrollTop = list.scrollHeight;
 }
 document.querySelectorAll('#nav button').forEach((button) => {
   button.addEventListener('click', () => {
-    const panel = document.getElementById(button.dataset.panel);
+    const panel = $(button.dataset.panel);
     if (panel.open) panel.close('');
     else showPanel(button.dataset.panel);
   });
@@ -213,29 +528,17 @@ document.querySelectorAll('#nav button').forEach((button) => {
 document.querySelectorAll('.panel .close').forEach((button) => {
   button.addEventListener('click', () => button.closest('.panel').close(''));
 });
+document.querySelectorAll('.modal .mclose').forEach((button) => {
+  button.addEventListener('click', () => button.closest('.modal').close());
+});
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') document.querySelectorAll('.panel[open]').forEach((p) => p.close(''));
+  if (e.key === 'Escape') document.querySelectorAll('.panel[open], #replyBox[open]').forEach((p) => p.close(''));
 });
 
-// صف شخص في المتواجدين والخاص
-function userRow(name, onClick) {
-  const row = document.createElement('button');
-  row.type = 'button';
-  row.className = 'urow';
-  const pic = document.createElement('span');
-  pic.className = 'pic';
-  const label = document.createElement('span');
-  label.className = 'name';
-  label.textContent = name;
-  row.append(pic, label);
-  row.addEventListener('click', onClick);
-  return row;
-}
-
-// البحث في المتواجدين والغرف
+// البحث في المتواجدين والغرف (رقم الغرفة #06 أيضًا)
 function filterList(id) {
   const word = document.querySelector(`.search[data-list=${id}]`).value.trim().toLowerCase();
-  [...document.getElementById(id).children].forEach((row) => {
+  [...$(id).children].forEach((row) => {
     row.hidden = !row.textContent.toLowerCase().includes(word);
   });
 }
@@ -243,123 +546,307 @@ document.querySelectorAll('.search').forEach((input) => {
   input.addEventListener('input', () => filterList(input.dataset.list));
 });
 
-settings.addEventListener('close', () => {
-  if (settings.returnValue !== 'save') return;
-  applyFont(fontSize.value);
-  try { localStorage.setItem('fontSize', fontSize.value); } catch { /* التخزين معطل */ }
-  const name = newName.value.trim().slice(0, 20);
-  if (!name) return;
-  username = name;
-  if (myPresence) set(myPresence, { name }).catch(console.error);
+// ---------- الإعدادات ----------
+const newName = $('newName');
+const statusLine = $('statusLine');
+function fillSettings() {
+  newName.value = username;
+  statusLine.value = prefs.m || '';
+  document.querySelectorAll('.settings .swatch').forEach((s) => setSwatch(s, prefs[s.dataset.key]));
+  drawToggles();
+}
+function drawToggles() {
+  document.querySelectorAll('.toggle').forEach((t) => {
+    const off = Boolean(prefs[t.dataset.opt]);
+    t.querySelector('b').textContent = off ? t.dataset.off : t.dataset.on;
+    t.setAttribute('aria-pressed', String(off));
+  });
+}
+$('saveSettings').addEventListener('click', () => {
+  document.querySelectorAll('.settings .swatch').forEach((s) => { prefs[s.dataset.key] = safeColor(s.dataset.value); });
+  prefs.m = statusLine.value.replace(/\s+/g, ' ').trim().slice(0, 100);
+  savePrefs();
+  const name = newName.value.replace(/\s+/g, ' ').trim().slice(0, 20);
+  if (name) username = name;
+  newName.value = username;
+  writePresence();
+  $('settingsPanel').close('');
+});
+$('zoom').addEventListener('change', () => { prefs.zoom = $('zoom').value; savePrefs(); applyZoom(); });
+document.querySelectorAll('.toggle').forEach((t) => {
+  t.addEventListener('click', () => {
+    prefs[t.dataset.opt] = !prefs[t.dataset.opt];
+    savePrefs();
+    drawToggles();
+    showUnread();
+    showWallCount();
+  });
 });
 
-// أزرار الغرف
-document.getElementById('rooms').append(...Object.entries(ROOMS).map(([id, title]) => {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'room';
-  const thumb = document.createElement('span');
-  thumb.className = 'thumb';
-  const info = document.createElement('span');
-  info.className = 'info';
-  const name = document.createElement('b');
-  name.textContent = title;
-  const about = document.createElement('small');
-  about.textContent = `غرفة ${title}`;
-  info.append(name, about);
-  button.append(thumb, info);
-  button.setAttribute('aria-current', String(id === room));
-  button.addEventListener('click', () => {
-    openRoom(id);
-    document.querySelectorAll('#rooms button').forEach((b) => b.setAttribute('aria-current', String(b === button)));
-    document.getElementById('roomsPanel').close();
-  });
-  return button;
-}));
-
-// الحائط
+// ---------- الحائط ----------
 const wallRef = ref(db, 'wall');
-function startWall() {
-  const box = document.getElementById('wall');
-  onChildAdded(query(wallRef, limitToLast(100)), (snap) => addRow(box, snap.val()), (err) => console.error(err));
+let wallUnread = 0;
+let likes = {};
+function showWallCount() {
+  $('wallCount').textContent = wallUnread && !prefs.noWall ? wallUnread : '';
 }
-document.getElementById('wallForm').addEventListener('submit', (e) => {
+// زرا الإعجاب والتعليق: 28×21
+function wallActs(key) {
+  const acts = el('span', 'acts');
+  acts.hidden = !v2;
+  const like = el('button', 'like fa fa-heart');
+  like.type = 'button';
+  like.dataset.post = key;
+  like.setAttribute('aria-label', 'إعجاب');
+  like.addEventListener('click', () => {
+    if (!v2 || !myUid) return;
+    const mine = ref(db, `wallLikes/${key}/${myUid}`);
+    (likes[key] && likes[key][myUid] ? remove(mine) : set(mine, true)).catch(console.error);
+  });
+  const reply = el('button', 'fa fa-comments');
+  reply.type = 'button';
+  reply.setAttribute('aria-label', 'تعليق');
+  reply.addEventListener('click', () => openReplies(key));
+  acts.append(like, reply);
+  drawLike(like);
+  return acts;
+}
+function drawLike(button) {
+  const who = likes[button.dataset.post] || {};
+  const n = Object.keys(who).length;
+  button.textContent = n ? ' ' + n : '';
+  button.setAttribute('aria-pressed', String(Boolean(myUid && who[myUid])));
+}
+const wallPosts = {};
+function startWall() {
+  const box = $('wall');
+  const joined = Date.now();
+  const q = query(wallRef, limitToLast(100));
+  onChildAdded(q, (snap) => {
+    const m = snap.val();
+    wallPosts[snap.key] = m;
+    addRow(box, m, snap.key, { youtube: true, acts: wallActs });
+    if (m && m.uid !== myUid && Number(m.timestamp) > joined - 5000 && !$('wallPanel').open) { wallUnread += 1; showWallCount(); }
+  }, (err) => console.error(err));
+  onChildRemoved(q, (snap) => removeRow(box, snap.key));
+  if (v2) {
+    onValue(ref(db, 'wallLikes'), (snap) => {
+      likes = snap.val() || {};
+      document.querySelectorAll('.acts .like').forEach(drawLike);
+    }, (err) => console.error(err));
+  }
+}
+function postWall(text) {
+  const post = { uid: myUid, user: username, text, timestamp: serverTimestamp() };
+  if (v2) Object.assign(post, myStyle());
+  return push(wallRef, post);
+}
+$('wallForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  const input = e.target.querySelector('input');
-  const text = input.value.trim();
+  hidePopups();
+  const input = $('wallText');
+  const text = input.value.replace(/[\r\n]+/g, ' ').trim().slice(0, 1000);
   if (!text || !myUid) return;
   input.value = '';
-  push(wallRef, { uid: myUid, user: username, text, timestamp: serverTimestamp() }).catch((err) => {
+  postWall(text).catch((err) => {
     console.error(err);
     input.value = text;
     alert('لم يُنشر');
   });
 });
 
-// الخاص: نسخة في صندوق المستقبل ونسخة في صندوق المرسل
-let online = {};
+// التعليقات: نافذة 306 بأعلى اليمين
+const replyBox = $('replyBox');
+let replyPost = null;
+let stopReplies = [];
+function openReplies(key) {
+  if (!v2) return;
+  stopReplies.forEach((stop) => stop());
+  replyPost = key;
+  const post = replyBox.querySelector('.rpost');
+  post.replaceChildren();
+  addRow(post, wallPosts[key], null, { youtube: true });
+  const box = $('replies');
+  box.replaceChildren();
+  const q = query(ref(db, `wallReplies/${key}`), limitToLast(100));
+  stopReplies = [
+    onChildAdded(q, (snap) => addRow(box, snap.val(), snap.key, { youtube: true }), (err) => console.error(err)),
+    onChildRemoved(q, (snap) => removeRow(box, snap.key))
+  ];
+  if (!replyBox.open) replyBox.show();
+}
+replyBox.addEventListener('close', () => { stopReplies.forEach((stop) => stop()); stopReplies = []; replyPost = null; });
+$('replyForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  hidePopups();
+  const input = $('replyText');
+  const text = input.value.replace(/[\r\n]+/g, ' ').trim().slice(0, 1000);
+  if (!text || !replyPost || !myUid) return;
+  input.value = '';
+  push(ref(db, `wallReplies/${replyPost}`), { uid: myUid, user: username, text, timestamp: serverTimestamp(), ...myStyle() }).catch((err) => {
+    console.error(err);
+    input.value = text;
+    alert('لم يُرسل التعليق');
+  });
+});
+
+// ---------- نافذة يوتيوب: بحث عبر الوسيط، أو لصق رابط ----------
+const ytModal = $('ytModal');
+const ytInput = ytModal.querySelector('input');
+const ytResults = ytModal.querySelector('.wy-results');
+const ytCount = ytModal.querySelector('.wy-count');
+let ytTimer = 0;
+let ytAbort = null;
+function ytState(text) {
+  ytCount.textContent = '';
+  ytResults.replaceChildren(el('div', 'wy-state', text));
+}
+function ytOpen() { ytInput.value = ''; ytState('اكتب كلمة البحث'); ytModal.hidden = false; ytInput.focus(); }
+function ytClose() { ytModal.hidden = true; if (ytAbort) ytAbort.abort(); clearTimeout(ytTimer); }
+$('ytBtn').addEventListener('click', ytOpen);
+ytModal.querySelector('.wy-close').addEventListener('click', ytClose);
+ytModal.addEventListener('click', (e) => { if (e.target === ytModal) ytClose(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !ytModal.hidden) ytClose(); });
+
+function ytShow(items) {
+  ytCount.textContent = items.length ? String(items.length) : '';
+  if (!items.length) { ytState('لا توجد نتائج'); return; }
+  ytResults.replaceChildren(...items.map((it) => {
+    const button = el('button', 'wy-result');
+    button.type = 'button';
+    const img = el('img');
+    img.alt = '';
+    img.loading = 'lazy';
+    img.referrerPolicy = 'no-referrer';
+    img.src = ytThumb(it.id);
+    const info = el('div');
+    info.append(el('div', 'wy-result-title', it.title), el('div', 'wy-result-meta', it.meta));
+    button.append(img, info);
+    button.addEventListener('click', () => {
+      if (!myUid) return;
+      ytClose();
+      postWall(`https://www.youtube.com/watch?v=${it.id}`).then(() => showPanel('wallPanel')).catch((err) => {
+        console.error(err);
+        alert('لم يُنشر');
+      });
+    });
+    return button;
+  }));
+}
+async function ytSearch(q) {
+  if (ytAbort) ytAbort.abort();
+  ytAbort = new AbortController();
+  const signal = ytAbort.signal;
+  ytState('جاري البحث ...');
+  try {
+    const res = await fetch(`${YT_SEARCH_URL}?q=${encodeURIComponent(q)}`, { signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    if (signal.aborted) return;
+    const items = (Array.isArray(data && data.items) ? data.items : []).slice(0, 50).map((it) => {
+      const id = it && typeof it.url === 'string' ? ytFromUrl(it.url) : null;
+      if (!id) return null;
+      const title = typeof it.title === 'string' ? it.title.slice(0, 200) : '';
+      const channel = typeof it.channel === 'string' ? it.channel.slice(0, 100) : '';
+      const duration = typeof it.duration === 'string' && /^\d{1,3}(:\d{2}){1,2}$/.test(it.duration) ? it.duration : '';
+      return { id, title: title || 'مقطع يوتيوب', meta: [channel, duration].filter(Boolean).join(' · ') };
+    }).filter(Boolean);
+    ytShow(items);
+  } catch (err) {
+    if (signal.aborted) return;
+    console.error(err);
+    ytState('تعذر البحث، الصق رابط المقطع');
+  }
+}
+ytInput.addEventListener('input', () => {
+  clearTimeout(ytTimer);
+  const value = ytInput.value.trim();
+  const link = ytInText(value);
+  if (link) { if (ytAbort) ytAbort.abort(); ytShow([{ id: link.id, title: 'مقطع يوتيوب', meta: link.id }]); return; }
+  if (value.length < 2) { if (ytAbort) ytAbort.abort(); ytState('اكتب كلمة البحث'); return; }
+  if (!YT_SEARCH_URL) { ytState('الصق رابط مقطع يوتيوب'); return; }
+  ytTimer = setTimeout(() => ytSearch(value.slice(0, 100)), 400);
+});
+
+// ---------- الخاص: نسخة في صندوق المستقبل ونسخة في صندوق المرسل ----------
 let peer = null;
 const inbox = [];
 const unread = new Set();
 const peerOf = (m) => (m.uid === myUid ? m.to : m.uid);
 
 function showUnread() {
-  document.getElementById('unread').textContent = unread.size ? `(${unread.size})` : '';
+  $('unread').textContent = unread.size && !prefs.noAlerts ? `(${unread.size})` : '';
 }
 
+// القائمة: من بيننا محادثة فقط
 function drawPeers() {
   const names = new Map();
-  inbox.forEach((m) => { if (m.uid !== myUid) names.set(m.uid, m.user); });
-  Object.entries(online).forEach(([uid, u]) => { if (uid !== myUid) names.set(uid, u.name); });
-  const rows = [...names].map(([uid, name]) => userRow(name, () => openPeer(uid, name)));
-  const empty = document.createElement('p');
-  empty.className = 'empty';
-  empty.textContent = 'لا يوجد متصلون آخرون';
-  const list = document.getElementById('peers');
-  list.replaceChildren(...(rows.length ? rows : [empty]));
+  inbox.forEach((m) => {
+    const uid = peerOf(m);
+    if (!uid || uid === myUid) return;
+    if (m.uid !== myUid) names.set(uid, String(m.user || ''));
+    else if (!names.has(uid)) names.set(uid, '');
+  });
+  names.forEach((name, uid) => { if (online[uid] && online[uid].name) names.set(uid, online[uid].name); });
+  const rows = [...names].map(([uid, name]) => userRow(uid, { ...(online[uid] || {}), name }, () => openPeer(uid, name)));
+  const list = $('peers');
+  list.replaceChildren(...rows);
   list.hidden = Boolean(peer);
 }
 
 function openPeer(uid, name) {
   peer = uid;
   document.querySelector('#privatePanel .title').textContent = `خاص: ${name}`;
-  document.getElementById('privateForm').hidden = false;
-  const box = document.getElementById('private');
+  $('privateForm').hidden = false;
+  const box = $('private');
   box.hidden = false;
   box.replaceChildren();
-  inbox.filter((m) => peerOf(m) === uid).forEach((m) => addRow(box, m));
+  inbox.filter((m) => peerOf(m) === uid).forEach((m) => addRow(box, m, m.key, { youtube: true, forceScroll: true }));
   unread.delete(uid);
   showUnread();
   drawPeers();
 }
 
 // بعد الإغلاق تعود قائمة الأشخاص
-document.getElementById('privatePanel').addEventListener('close', () => {
+$('privatePanel').addEventListener('close', () => {
   peer = null;
   document.querySelector('#privatePanel .title').textContent = 'الخاص';
-  document.getElementById('privateForm').hidden = true;
-  document.getElementById('private').hidden = true;
-  document.getElementById('private').replaceChildren();
+  $('privateForm').hidden = true;
+  $('private').hidden = true;
+  $('private').replaceChildren();
 });
 
 function startPrivate() {
   const started = Date.now();
-  onChildAdded(query(ref(db, `private/${myUid}`), limitToLast(100)), (snap) => {
+  const q = query(ref(db, `private/${myUid}`), limitToLast(100));
+  onChildAdded(q, (snap) => {
     const m = snap.val();
+    if (!m || typeof m !== 'object') return;
+    // تعطيل المحادثات الخاصة: لا تظهر رسائل الآخرين
+    if (prefs.noPrivate && m.uid !== myUid) return;
+    m.key = snap.key;
     inbox.push(m);
-    if (peerOf(m) === peer) addRow(document.getElementById('private'), m);
+    if (peerOf(m) === peer) addRow($('private'), m, snap.key, { youtube: true });
     else if (m.uid !== myUid && m.timestamp > started - 60000) { unread.add(m.uid); showUnread(); }
     drawPeers();
   }, (err) => console.error(err));
+  onChildRemoved(q, (snap) => {
+    const i = inbox.findIndex((m) => m.key === snap.key);
+    if (i >= 0) inbox.splice(i, 1);
+    removeRow($('private'), snap.key);
+    drawPeers();
+  });
 }
 
-document.getElementById('privateForm').addEventListener('submit', (e) => {
+$('privateForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  const input = e.target.querySelector('input');
-  const text = input.value.trim();
+  hidePopups();
+  const input = $('privateText');
+  const text = input.value.replace(/[\r\n]+/g, ' ').trim().slice(0, 1000);
   if (!text || !peer || !myUid) return;
   input.value = '';
   const m = { uid: myUid, to: peer, user: username, text, timestamp: serverTimestamp() };
+  if (v2) Object.assign(m, myStyle());
   // يُرسل للمستقبل أولًا، ولا تُحفظ نسختي إلا إذا نجح
   push(ref(db, `private/${m.to}`), m)
     .then(() => push(ref(db, `private/${myUid}`), m))

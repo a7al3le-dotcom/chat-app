@@ -1,8 +1,9 @@
-/* القيم مقيسة من غرفة al3nood.net */
+/* القيم مقيسة من غرفة al3nood.net (929×861 و390×844) */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
 body {
+  --z: 1;
   margin: 0;
   font-family: serif;
   font-size: 15.2px;
@@ -16,14 +17,45 @@ body {
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 /* أيقونات Font Awesome 4 كما في الغرفة: 13.98 داخل خط 15.2 */
-button.fa { font: bold 15.2px/19.76px FontAwesome, serif; }
-button.fa::before { font-size: 13.984px; }
+.fa { font: bold 15.2px/19.76px FontAwesome, serif; }
+.fa::before { font-size: 13.984px; }
 
-#login { margin-top: 50px; padding: 0 4px; }
+/* شاشة الدخول: عمود 390 على خلفية #40404f */
+body.login-page { background: #40404f; }
+#login {
+  display: flex;
+  flex-direction: column;
+  width: 390px;
+  max-width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+  border: 1px solid #000;
+  background: #fafafa;
+}
+/* في الغرفة يبدأ العمود بعد المنتصف بـ2 */
+@media (min-width: 394px) { #login { position: relative; left: 2px; } }
+body:not(.login-page) #login { display: none; }
+.lhead { display: flex; flex: 0 0 44px; padding: 6px; background: #733e4c; color: #fff; }
+.ltitle { flex: 1; min-width: 0; overflow: hidden; line-height: 32px; text-overflow: ellipsis; white-space: nowrap; }
+#refresh { flex: 0 0 39px; height: 34px; margin-top: -2px; padding: 6px 12px; border: 1px solid #4cae4c; border-radius: 1px; background: #5cb85c; color: #fff; }
+.ltabs { flex: 0 0 44px; padding-top: 0; border-bottom: 1px solid #ddd; background: #fff; }
+.ltab { display: inline-block; height: 41.75px; margin: 0 2px -1px 0; padding: 10px 6px; border: 1px solid #ddd; border-bottom-color: #fff; border-radius: 4px 4px 0 0; background: #fff; color: #555; text-align: center; }
+.ltab::before { margin-right: 4px; }
+.lpane { display: flex; align-items: flex-start; flex: 0 0 74px; min-height: 0; margin: 0; padding: 4px; }
+.lpane input { width: 206px; max-width: calc(100% - 48px); height: 33px; margin: 33px 0 0; padding: 5px; border: 1px solid #000; border-radius: 2px; background: #fff; }
+.lpane button { height: 31.75px; margin: 35.7px 0 0 3.8px; padding: 5px; border: 1px solid #2e6da4; border-radius: 1px; background: #733e4c; color: #fff; }
+.lbar { display: flex; flex: 0 0 25px; background: #733e4c; }
+.lstat, .lcount { height: 25px; padding: 3.04px 9.12px 4.56px; border-radius: 1px; background: #5cb85c; color: #fff; text-align: center; }
+.lstat { flex: 0 0 120px; }
+.lstat.off { background: #d9534f; }
+.lcount { margin-left: auto; border-radius: 0; }
+.lcount::before { margin-right: 4px; }
+#lonline { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-left: 1px; background: #fafafa; }
 
 #chat-room { flex-direction: column; height: 100vh; height: 100dvh; }
 
-#messages { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 2px; }
+#messages { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 2px; font-size: calc(15.2px * var(--z)); }
 
 /* صف الرسالة: 48، صورة 54×48 */
 .msg { display: flex; min-height: 48px; margin: 1px 1px 0; outline: 1px solid lavender; }
@@ -40,6 +72,7 @@ button.fa::before { font-size: 13.984px; }
   margin-left: 1px;
   padding: 1px 4px;
   overflow: hidden;
+  border-radius: 2px;
   line-height: 19px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -61,6 +94,45 @@ button.fa::before { font-size: 13.984px; }
   unicode-bidi: plaintext;
   text-align: left;
 }
+.msg .text .line { unicode-bidi: plaintext; }
+
+/* زر مقطع يوتيوب داخل الرسالة: 200×72، والمشغل 340×180 */
+.ytb {
+  display: inline-block;
+  width: 100%;
+  max-width: 200px;
+  height: 72px;
+  padding: 5px;
+  border: 1px solid transparent;
+  border-radius: 1px;
+  background: #f0f0f0;
+  color: red;
+  font-size: 40px;
+  line-height: 52px;
+  vertical-align: top;
+}
+.ytb::before { font-size: 40px; vertical-align: middle; }
+.ytb img { width: 80px; height: 60px; vertical-align: middle; object-fit: cover; }
+.msg iframe { display: block; width: 99%; max-width: 340px; height: 180px; }
+
+/* أزرار منشور الحائط: 28×21 */
+.acts { display: flex; float: right; height: 21px; margin-left: auto; }
+.acts button {
+  width: 28px;
+  height: 21px;
+  padding: 3px;
+  overflow: hidden;
+  border: 1px solid #2e6da4;
+  border-radius: 1px;
+  background: #733e4c;
+  color: #fff;
+  font-size: 12.16px;
+  line-height: 15.808px;
+  white-space: nowrap;
+}
+.acts button::before { font-size: 11.2px; }
+.acts .like { border-color: #d43f3a; background: #d9534f; }
+.acts .like[aria-pressed=true] { background: #c9302c; }
 
 /* شريط الكتابة: 42 */
 .composer {
@@ -80,6 +152,7 @@ button.fa::before { font-size: 13.984px; }
   padding: 6px;
   border: 1px solid lightgrey;
   border-radius: 2px;
+  background: #fff;
   overflow: hidden;
   resize: none;
 }
@@ -95,6 +168,7 @@ button.fa::before { font-size: 13.984px; }
   color: #fff;
   white-space: nowrap;
 }
+#replyForm .send { min-width: 37.4px; }
 #leave {
   flex: 0 0 29.8px;
   height: 32px;
@@ -105,25 +179,34 @@ button.fa::before { font-size: 13.984px; }
   background: #733e4c;
   color: #fff;
 }
-#emojiBtn { flex: 0 0 34px; width: 34px; min-width: 0; height: 34px; padding: 5px; overflow: hidden; border: 0; background: none; font-size: 18px; line-height: 24px; }
-
-#emojis {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
-  flex-shrink: 0;
-  max-height: 180px;
-  overflow-y: auto;
-  padding: 4px;
-  border-top: 1px solid lavender;
-  background: #fff;
+.composer .tool {
+  flex: 0 0 26px;
+  height: 32px;
+  margin: 2px 3px 0 2px;
+  padding: 5px;
+  border: 1px solid #2e6da4;
+  border-radius: 2px;
+  background: #733e4c;
+  color: #fff;
 }
-#emojis button { height: 34px; padding: 0; border: 0; background: none; font-size: 20px; }
+.emobtn { flex: 0 0 34px; width: 34px; min-width: 0; height: 34px; padding: 5px; overflow: hidden; border: 0; background: none; font-size: 18px; line-height: 24px; }
 
-/* الشريط السفلي: 32.8، أزرار 86×29.8 */
+/* النوافذ الصغيرة: الإيموجي 317×310 والألوان 262×202 */
+.popup { position: fixed; z-index: 100010; border: 1px solid #000; background: #fafafa; }
+#emojis { width: 317px; height: 310px; overflow-y: auto; padding: 1px; }
+#emojis button { width: 24.5px; height: 24px; margin: 0; padding: 0; border: 0; background: none; font-size: 18px; line-height: 24px; vertical-align: top; }
+#palette { width: 262px; height: 202px; }
+#palette .cells { width: 260px; height: 200px; overflow: auto; font-size: 0; }
+#palette .cells button { display: inline-block; width: 40px; height: 40px; margin: 0; padding: 0; border: 0; vertical-align: top; }
+#palette .cells .none { background: #fff linear-gradient(135deg, transparent 47%, red 47%, red 53%, transparent 53%); }
+
+/* الشريط السفلي: 32.8، أزرار 19.4% بين 76 و86 */
 #nav { display: flex; flex-shrink: 0; height: 32.8px; margin-top: 1px; padding-left: 1px; background: #733e4c; }
 #nav button {
-  flex: 0 1 86px;
-  min-width: 0;
+  flex: 0 0 auto;
+  width: 19.4%;
+  min-width: 76px;
+  max-width: 86px;
   height: 29.8px;
   margin: 1px 1px 2px;
   padding: 4px 0;
@@ -138,12 +221,12 @@ button.fa::before { font-size: 13.984px; }
 #nav button[data-panel=wallPanel] { color: orange; }
 #nav span { padding: 1px 4px; }
 
-/* اللوحة الجانبية: عرض 340 فوق الشريط السفلي */
+/* اللوحة الجانبية: عرض 100vw-104 بين 300 و340، فوق الشريط السفلي */
 .panel {
   position: fixed;
   inset: 0 0 32.8px auto;
   z-index: 10;
-  width: min(340px, 100%);
+  width: clamp(300px, calc(100vw - 104px), 340px);
   height: auto;
   max-width: none;
   max-height: none;
@@ -169,7 +252,8 @@ button.fa::before { font-size: 13.984px; }
   background: #d9534f;
   color: #fff;
 }
-.panel .list { flex: 1 1 auto; min-height: 0; overflow-y: auto; background: #fafafa; }
+.list { flex: 1 1 auto; min-height: 0; overflow-y: auto; background: #fafafa; }
+.panel .list { font-size: calc(15.2px * var(--z)); }
 .panel .search {
   flex: 0 0 32px;
   width: calc(100% - 15px);
@@ -183,48 +267,128 @@ button.fa::before { font-size: 13.984px; }
 .panel .search::placeholder { color: #ddd; }
 .panel .composer { border-top: 0; }
 
-/* صف المتواجد: 48 بشريط حالة 4 */
+/* أدوات الغرف: البحث + غرفه جديدة، 33.75 */
+.roomtools { display: flex; flex: 0 0 33.75px; background: #733e4c; }
+.roomtools .search { flex: 1 1 auto; width: auto; min-width: 0; }
+#newRoom { flex: 0 0 auto; height: 31.75px; margin: 1px; padding: 5px; border: 1px solid #000; border-radius: 1px; background: #5cb85c; color: #fff; white-space: nowrap; }
+#newRoom::before { margin-right: 3px; }
+
+/* صف المتواجد: 48، شريط حالة 4، صورة 54، علم 20 */
 .urow {
   display: flex;
   flex-shrink: 0;
-  width: 323px;
-  max-width: calc(100% - 2px);
-  height: 48px;
+  width: calc(100% - 2px);
+  min-height: 48px;
   margin: 1px 1px 0;
-  padding: 0;
+  padding: 0 1px 0 0;
   border: 0;
   outline: 1px solid lavender;
   background: #fafafa;
+  color: #000;
   text-align: left;
 }
-.urow::before { content: ""; flex: 0 0 4px; background: #5cb85c; }
-.urow .name { flex: 1; min-width: 0; padding: 2px 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; }
+.urow .ustat { flex: 0 0 4px; background: #4fdd79; }
+.urow .ustat.idle { background: #c8d5e6; }
+.urow .pic { align-self: flex-start; }
+#lonline .urow .pic { flex-basis: 56px; }
+.urow .di2 { flex: 1 1 auto; min-width: 0; margin-right: -4px; padding: 0 3px; }
+.urow .uname { height: 21px; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.urow .uname span { padding: 1px 0 0; border-radius: 2px; unicode-bidi: plaintext; }
+.urow .umsg { padding: 1px; color: #888; font-size: 13.68px; line-height: 18.468px; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+.urow .flag { flex: 0 0 20px; width: 20px; height: 20px; }
 
-/* صف الغرفة: 50 بصورة 64 */
+/* صف الغرفة: 50 بصورة 64 ورقم 20 */
 .room {
   display: flex;
   flex-shrink: 0;
-  width: 323px;
-  max-width: calc(100% - 2px);
+  width: calc(100% - 2px);
   height: 50px;
   margin: 1px 1px 0;
   padding: 0;
   border: 0;
   outline: 1px solid lavender;
   background: #fafafa;
+  color: #000;
   text-align: left;
 }
-.room .thumb { flex: 0 0 64px; height: 50px; background: rgba(32, 32, 32, .12); }
-.room .info { flex: 1; min-width: 0; }
-.room .info b { display: block; height: 21px; }
-.room .info small { display: block; height: 29px; padding-left: 4px; color: #888; font-size: 15.2px; }
+.room .thumb { display: flex; flex: 0 0 64px; height: 50px; background: rgba(32, 32, 32, .12); }
+.room .hash { height: 20px; margin-left: auto; padding: 0 1px; background: #2020205f; color: #fafafa; }
+.room .info { display: flex; flex-direction: column; flex: 1; min-width: 0; overflow: hidden; }
+.room .line { display: flex; height: 21px; }
+.room .st { flex: 0 0 38px; height: 20px; }
+.room .rname { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.room .uc { flex: 0 0 auto; min-width: 32px; height: 21px; margin-left: auto; padding: 1px; text-align: center; }
+.room .about { flex: 1 1 auto; padding-left: 4px; overflow: hidden; color: #888; line-height: 20.52px; }
 .room[aria-current=true] { background: #f1e4e7; }
 
 .empty { margin: 8px; text-align: center; color: grey; }
 
-/* الضبط: حقل ثم وسم عنابي 90 */
-.settings { flex: 1 1 auto; overflow-y: auto; background: #fafafa; }
-.settings label { display: flex; padding: 1px; }
-.settings input, .settings select { flex: 1; min-width: 0; height: 32px; margin: 0; padding: 4px; border: 1px solid #767676; }
-.settings span { flex: 0 0 90px; height: 32px; margin-left: 1px; padding: 5px 9px; border-radius: 1px; background: #733e4c; color: #fff; text-align: center; }
-.settings button { width: 100%; height: 34px; border: 1px solid #2e6da4; border-radius: 1px; background: #733e4c; color: #fff; }
+/* الإعدادات */
+.settings { display: flex; flex-direction: column; flex: 1 1 auto; overflow-y: auto; background: #fafafa; }
+.profile { border: 1px solid #f4f4f4; border-radius: 5px; background: #fff; }
+.profile .top { display: flex; height: 98px; }
+.profile .avatar { flex: 1 1 auto; height: 98px; border: 1px solid #f4f4f4; background: #272727 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 48'%3E%3Crect width='54' height='48' fill='%23ccc'/%3E%3Ccircle cx='27' cy='17' r='11' fill='%23fff'/%3E%3Cpath d='M6 48c1-13 10-18 21-18s20 5 21 18z' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat; }
+.profile .colors { flex: 0 0 131px; }
+.crow { display: flex; height: 32px; padding: 1px; }
+.crow:first-child { margin-top: 2px; }
+.swatch { flex: 0 0 38px; width: 38px; height: 30px; margin: 0 0 0 auto; padding: 6px 12px; border: 1px solid #000; border-radius: 1px; background: transparent; }
+.lbl { flex: 0 0 90px; height: 30px; margin-left: 1px; padding: 3.04px 9.12px 4.56px; overflow: hidden; border-radius: 1px; background: #733e4c; color: #fff; text-align: center; white-space: nowrap; }
+.lbl.lbl1 { padding: 1px; }
+.frow { display: flex; padding: 1px; }
+.frow .lbl { height: 32px; }
+.frow textarea { flex: 1 1 auto; min-width: 0; margin: 0; border: 1px solid #767676; background: #fff; resize: none; }
+#newName { height: 48px; padding: 4px; }
+#statusLine { height: 64px; max-height: 64px; padding: 2px; }
+.save { display: block; width: 98%; height: 33.8px; margin: 8px 0 4px 3px; padding: 6px; border: 1px solid #000; border-radius: 1px; background: #5cb85c; color: #fff; font-size: 13.68px; line-height: 17.784px; }
+#zoom { display: block; width: calc(100% - 8px); height: 33px; margin: 1px 4px; padding: 6px 12px; border: 1px solid #2e6da4; border-radius: 1px; background: #733e4c; color: #fff; text-align: center; }
+.toggle, .logout { display: block; width: calc(100% - 6px); height: 37.8px; margin: 2px 3px; padding: 8px; border: 1px solid #000; border-radius: 3px; background: #f8f8ff; color: #000; text-align: center; }
+.toggle .fa { float: right; padding: 0 4px; }
+.settings .grow { flex: 1 1 auto; }
+.logout { background: #d9534f; color: #fff; }
+.logout .fa { float: left; }
+
+/* نوافذ التعليقات وإنشاء الغرفة */
+.modal { margin: 0; padding: 0; border: 1px solid rgba(0, 0, 0, .2); border-radius: 6px; background: #fff; color: #000; }
+.modal[open] { display: flex; flex-direction: column; }
+.mhead { flex: 0 0 28.8px; padding: 4px; background: #733e4c; color: #fff; }
+.mclose { float: right; width: 20px; height: 19.8px; padding: 0 3px; border: 0; border-radius: 10px; background: #777; color: #fff; }
+.mtitle { margin: 1px; font-size: 13.68px; line-height: 17.784px; }
+.mtitle::before { margin-right: 3px; }
+#replyBox { position: fixed; inset: 7px 11px auto auto; z-index: 20; width: 306px; max-width: calc(100% - 22px); height: 50vh; min-height: 300px; max-height: calc(100vh - 14px); }
+#replyBox .rpost { flex: 0 0 auto; border-bottom: 2px solid #000; }
+#replyBox .list { background: #efefef; }
+#roomMaker { width: 310px; max-width: calc(100% - 20px); margin: 30px 0 0 calc(50% - 300px); }
+#roomMaker::backdrop { background: rgba(0, 0, 0, .65); }
+@media (max-width: 767px) { #roomMaker { margin: 10px; } }
+.mbody { position: relative; margin: 1px; padding: 5px; background: #efefef; }
+.mbody input { display: block; width: 200px; max-width: calc(100% - 90px); height: 25.8px; margin: 0; padding: 1px 2px; border: 2px inset #767676; background: #fff; }
+.mbody .swatch.big { position: absolute; top: 5px; right: 5px; width: 84px; height: 44px; }
+.mbody .make { display: block; height: 31.8px; margin-top: 8px; padding: 5px; border: 1px solid #2e6da4; border-radius: 1px; background: #733e4c; color: #fff; }
+
+/* نافذة يوتيوب */
+#ytModal { position: fixed; inset: 0; z-index: 99999; background: rgba(8, 14, 24, .48); direction: rtl; text-align: right; }
+#ytModal .wy-box { width: calc(100% - 24px); max-width: 540px; margin: 52px auto 0; overflow: hidden; border: 1px solid rgba(255, 255, 255, .08); border-radius: 0 0 18px 18px; background: #101827; color: #fff; box-shadow: rgba(0, 0, 0, .28) 0 18px 48px; }
+#ytModal .wy-head { position: relative; display: flex; align-items: center; height: 88px; padding: 0 22px 0 86px; background: #17233d; font-size: 18px; font-weight: bold; }
+#ytModal .wy-title { display: flex; align-items: center; flex: 1 1 0%; gap: 10px; min-width: 0; }
+#ytModal .wy-close { position: absolute; left: 24px; top: 50%; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: #d80b1f; color: #fff; font-size: 22px; line-height: 1; transform: translateY(-50%); }
+#ytModal .wy-close::before { font-size: 22px; }
+#ytModal .wy-body { padding: 20px 24px 22px; background: #0f1726; }
+#ytModal .wy-search { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 14px; border: 1px solid #2e4163; border-radius: 16px; background: #0b1220; color: #9fb1cc; }
+#ytModal .wy-search input { flex: 1 1 0%; min-width: 0; height: 46px; border: 0; outline: 0; background: transparent; color: #fff; font-size: 18px; font-weight: bold; }
+#ytModal .wy-search input::placeholder { color: #8997ad; }
+#ytModal .wy-count { color: #9fb1cc; font-size: 12px; }
+#ytModal .wy-results { max-height: 390px; margin-top: 14px; overflow: auto; }
+#ytModal .wy-result { display: flex; align-items: center; gap: 12px; width: 100%; margin: 7px 0; padding: 8px; border: 1px solid #263858; border-radius: 10px; background: #151f33; color: #fff; text-align: right; cursor: pointer; }
+#ytModal .wy-result:hover { border-color: #58c0de; background: #1b2a45; }
+#ytModal .wy-result img { flex: 0 0 auto; width: 96px; height: 54px; border-radius: 6px; background: #070b12; object-fit: cover; }
+#ytModal .wy-result-title { max-height: 42px; overflow: hidden; font-size: 15px; font-weight: bold; line-height: 1.35; }
+#ytModal .wy-result-meta { margin-top: 4px; color: #9fb1cc; font-size: 12px; }
+#ytModal .wy-state { padding: 18px; color: #aebbd0; font-weight: bold; text-align: center; }
+@media (max-width: 520px) {
+  #ytModal .wy-box { width: calc(100% - 12px); margin-top: 28px; }
+  #ytModal .wy-head { height: 70px; padding: 0 14px 0 68px; font-size: 16px; }
+  #ytModal .wy-close { left: 14px; width: 44px; height: 44px; font-size: 20px; }
+  #ytModal .wy-body { padding: 14px; }
+  #ytModal .wy-result img { width: 82px; height: 46px; }
+  #ytModal .wy-search input { font-size: 16px; }
+}
