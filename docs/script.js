@@ -15,7 +15,7 @@ const messagesRef = ref(getDatabase(app), 'messages');
 let username = '';
 const times = []; // لتحديث الوقت المعروض
 
-// الوقت كما في شمس: الآن، ث، د، س، ي
+// الوقت: الآن، ث، د، س، ي
 function relTime(ts) {
   const s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
   if (s < 5) return 'الآن';
@@ -32,24 +32,25 @@ window.joinChat = function () {
   if (!name || username) return;
   username = name;
   document.getElementById('login').style.display = 'none';
-  document.getElementById('chat-room').style.display = 'flex';
+  document.getElementById('chat-room').style.display = 'block';
 
   // استقبال آخر الرسائل ثم الجديدة
   onChildAdded(query(messagesRef, limitToLast(100)), (snap) => {
     const msg = snap.val();
     const el = document.createElement('div');
-    el.className = 'msg';
-    const part = (className, value) => {
-      const span = document.createElement('span');
-      span.className = className;
-      span.textContent = value;
-      el.appendChild(span);
-      return span;
+    // bdi يعزل الاسم والنص فيبقى الترتيب من اليسار لليمين مع العربي
+    const part = (value) => {
+      const bdi = document.createElement('bdi');
+      bdi.textContent = value;
+      return bdi;
     };
-    part('user', msg.user);
-    part('text', msg.text);
+    el.append(part(msg.user), ': ', part(msg.text));
     const ts = Number(msg.timestamp);
-    if (ts) times.push({ el: part('time', relTime(ts)), ts });
+    if (ts) {
+      const time = part(relTime(ts));
+      times.push({ el: time, ts });
+      el.append(' · ', time);
+    }
     const box = document.getElementById('messages');
     box.appendChild(el);
     box.scrollTop = box.scrollHeight;
