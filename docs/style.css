@@ -492,7 +492,7 @@ body:not(.login-page) .dad { display: none; }
 #pfRoom { display: block; float: left; max-width: 100%; padding: 0 5px; overflow: hidden; border: 1px solid #000; border-radius: 1px; background: #733e4c; color: #fff; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 #pfRoom .rpic { width: 24px; height: 24px; background: rgba(250, 250, 250, .25); }
 #pfRoom { unicode-bidi: isolate; }
-#pfMsg { float: left; width: 100%; min-height: 24.5px; padding: 2px; line-height: 1.35; text-align: center; }
+#pfMsg { float: left; width: 100%; padding: 2px; line-height: 1.35; text-align: center; }
 .pbtn { display: block; float: left; width: 108px; height: 33.8px; margin: 2px; padding: 6px 12px; border: 1px solid #f4f4f4; border-radius: 1px; outline: 1px solid rgba(0, 0, 0, .12); background: none; color: #000; text-align: center; white-space: nowrap; }
 #pfIgnore, #pfLike { color: red; }
 /* مع التنبيه والإعجاب ينزل التجاهل لسطر ثانٍ بهامش 4 كالأصل */
