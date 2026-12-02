@@ -47,13 +47,13 @@ body:not(.login-page) .dad { display: none; }
   background: #fafafa;
 }
 .ltop { display: block; }
-.lhead { display: flex; float: left; width: 100%; padding: 6px; background: #733e4c; color: #fff; text-align: left; cursor: pointer; }
+.lhead { display: flex; float: left; width: 100%; padding: 6px; background: #733e4c; color: #fff; text-align: left; white-space: nowrap; cursor: pointer; }
 .lbrand { display: flex; flex: 1 1 auto; min-width: 0; color: #fff; }
 /* مكان شعار الأصل 32×32 بأيقونة محايدة من موقعنا */
 .llogo { display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 32px; height: 32px; margin-right: 2px; overflow: hidden; background: #fff; color: #733e4c; }
 .llogo::before { font-size: 20px; }
 .ltitle { display: inline-block; flex-grow: 1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#refresh { flex: 0 0 auto; width: 39px; height: 34px; margin-top: -2px; padding: 6px 12px; border: 1px solid #4cae4c; border-radius: 1px; background: #5cb85c; color: #fff; }
+#refresh { flex: 0 0 auto; float: right; white-space: nowrap; width: 39px; height: 34px; margin-top: -2px; padding: 6px 12px; border: 1px solid #4cae4c; border-radius: 1px; background: #5cb85c; color: #fff; }
 .ltabs { display: block; float: left; width: 100%; height: 44px; margin: 0; border-bottom: 1px solid #ddd; background: #fff; }
 .ltabli { position: relative; display: block; float: left; margin-bottom: -1px; }
 .ltab { position: relative; display: block; margin-right: 2px; padding: 10px 6px; border: 1px solid #ddd; border-bottom-color: transparent; border-radius: 4px 4px 0 0; background: #fff; color: #555; text-align: center; cursor: default; }
@@ -71,14 +71,14 @@ body:not(.login-page) .dad { display: none; }
 #lonline { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; padding-left: 1px; outline: 1px solid lightgrey; background: #fafafa; }
 #lonline .ustat { display: none; }
 /* شريط التذييل 22 (بعنوان موقعنا بدل حقوق الأصل) */
-.lfoot { display: block; height: 22px; padding: 2px; overflow: hidden; border: 1px solid #f4f4f4; background: #fff; color: #677889; font-size: 13px; line-height: 16.9px; white-space: nowrap; }
+.lfoot { display: block; height: 22px; padding: 2px; overflow: hidden; border: 1px solid #f4f4f4; background: #fff; color: #677889; font-size: 13px; line-height: 16.9px; float: right; width: 100%; }
 
 #chat-room { flex-direction: column; float: right; width: 100%; height: 100vh; height: 100dvh; }
 
 #messages { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; padding-bottom: 2px; background: #fafafa; font-size: calc(15.2px * var(--z)); }
 
-/* صف الرسالة كالأصل (.uzr.d-flex.mm): عرض 100% وهوامش 1 1 0، ونص LTR معزول بمحاذاة البداية */
-.msg { display: flex; width: 100%; min-height: 48px; margin: 1px 1px 0; padding: 0; outline: 1px solid lavender; unicode-bidi: isolate; }
+/* صف الرسالة كالأصل (قالب #umsg): عرض 100% وهوامش 1 1 0 وخلفية #fafafa، ونص LTR معزول بمحاذاة البداية (سطر النص 21.5 بلا حد أدنى) */
+.msg { display: flex; width: 100%; min-height: 48px; margin: 1px 1px 0; padding: 0; outline: 1px solid lavender; background: #fafafa; unicode-bidi: isolate; }
 .pic {
   flex: 0 0 54px;
   height: 48px;
@@ -201,7 +201,7 @@ body:not(.login-page) .dad { display: none; }
   color: #fff;
 }
 /* مكان صورة الإيموجي في الأصل 34×34 (عنصر img بخط 15.2)، والوجه من خط النظام بحجم 18 */
-.emobtn { flex: 0 0 34px; width: 34px; min-width: 0; height: 34px; padding: 5px; overflow: hidden; border: 0; background: none; text-align: start; }
+.emobtn { flex: 0 1 34px; width: 34px; min-width: 0; height: 34px; padding: 5px; overflow: hidden; border: 0; background: none; text-align: start; }
 .emobtn .emo { display: block; font-size: 18px; line-height: 24px; text-align: center; }
 
 /* النوافذ الصغيرة: الإيموجي 317×310 والألوان 262×202 */
@@ -368,7 +368,7 @@ body:not(.login-page) .dad { display: none; }
   padding: 0;
   border: 0;
   outline: 1px solid lavender;
-  background: transparent;
+  background: #fafafa;
   color: #000;
   text-align: left;
 }
@@ -405,7 +405,7 @@ body:not(.login-page) .dad { display: none; }
 #ping { display: block; float: right; flex: 0 0 26px; width: 90px; min-width: 90px; height: 26px; margin: -30px 0 0 auto; padding: 4px; overflow: hidden; color: green; font-size: 13.68px; line-height: 17.784px; text-align: center; cursor: pointer; user-select: none; }
 .save { display: block; width: 98%; height: 33.8px; margin: 8px 0 4px 3px; padding: 6px; border: 1px solid #000; border-radius: 1px; background: #5cb85c; color: #fff; font-size: 13.68px; line-height: 17.784px; white-space: nowrap; }
 #zoom { display: block; width: 98%; white-space: nowrap; height: 33px; margin: 1px 4px; padding: 6px 12px; border: 1px solid #2e6da4; border-radius: 1px; background: #733e4c; color: #fff; text-align: center; }
-.toggle, .logout { display: block; width: calc(100% - 6px); height: 37.8px; margin: 2px 3px; padding: 8px; border: 1px solid #000; border-radius: 3px; background: #f8f8ff; color: #000; text-align: center; white-space: nowrap; }
+.toggle, .logout { display: block; width: calc(100% - 6px); height: 33.75px; margin: 2px 3px; padding: 6px; border: 1px solid #000; border-radius: 3px; background: #f8f8ff; color: #000; text-align: center; white-space: nowrap; }
 .toggle .fa { float: right; padding: 0 4px; }
 .settings .grow { flex: 1 1 auto; }
 .logout { background: #d9534f; color: #fff; }
@@ -511,5 +511,3 @@ body.v3 #pfIgnore { margin-top: 4px; }
 #pfIgnore:hover, #pfLike:hover { color: red; }
 button:focus-visible, select:focus-visible { outline: 5px auto -webkit-focus-ring-color; outline-offset: -2px; }
 
-/* نص الرسالة في الأصل ارتفاعه 22 للسطر الواحد */
-.msg .text { min-height: 22px; }
