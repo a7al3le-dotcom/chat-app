@@ -23,7 +23,7 @@ body {
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 /* أيقونات Font Awesome 4.5 كما في الغرفة: الأيقونة 0.92 من خط عنصرها (13.98 داخل 15.2) */
-.fa { font: bold 15.2px/19.76px FontAwesome, serif; text-align: left; }
+.fa { font: bold 15.2px/1.3 FontAwesome; text-align: left; }
 /* قاعدة الأصل: الأيقونة صندوق inline-block بعرض 1em وفي وسطه، بحجم 92% وسطر 1.3 */
 .fa::before { display: inline-block; width: 1em; min-width: 1em; font-size: 92%; line-height: 1.3; text-align: center; }
 
@@ -61,8 +61,8 @@ body:not(.login-page) .dad { display: none; }
 .lpane { display: block; width: 100%; margin: 0; padding: 4px; }
 .lpane input { width: 206px; height: 33px; margin: 33px 0 0; padding: 5px; border: 1px solid #000; border-radius: 2px; background: #fff; vertical-align: baseline; }
 .lpane button { margin: 1px 0 0; padding: 5px; border: 1px solid #2e6da4; border-radius: 1px; background: #733e4c; color: #fff; white-space: nowrap; vertical-align: middle; }
-.lbar { display: block; float: left; width: 100%; height: 25px; padding: 0; background: #733e4c; font-size: 13.68px; line-height: 17.784px; }
-.lstat, .lcount { display: block; height: 25px; padding: 3.04px 9.12px 4.56px; color: #fff; font-size: 15.2px; line-height: 19.76px; white-space: nowrap; }
+.lbar { display: block; float: left; width: 100%; height: 25px; padding: 0; background: #733e4c; font-size: 13.68px; line-height: 1.3; }
+.lstat, .lcount { display: block; height: 25px; padding: 3.04px 9.12px 4.56px; color: #fff; font-size: 15.2px; line-height: 1.3; white-space: nowrap; }
 .lstat { float: left; min-width: 120px; margin: 0; border-radius: 1px; background: #5cb85c; text-align: center; }
 .lstat.off { background: #d9534f; }
 /* مكان روابط الأصل (غير منسوخة) فارغ بنفس عرضها 156.4 فيبقى العدّاد في موضعه */
@@ -71,7 +71,7 @@ body:not(.login-page) .dad { display: none; }
 #lonline { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; padding-left: 1px; outline: 1px solid lightgrey; background: #fafafa; }
 #lonline .ustat { display: none; }
 /* شريط التذييل 22 (بعنوان موقعنا بدل حقوق الأصل) */
-.lfoot { display: block; height: 22px; padding: 2px; overflow: hidden; border: 1px solid #f4f4f4; background: #fff; color: #677889; font-size: 13px; line-height: 16.9px; float: right; width: 100%; }
+.lfoot { display: block; height: 22px; padding: 2px; overflow: hidden; border: 1px solid #f4f4f4; background: #fff; color: #677889; font-size: 13px; line-height: 1.3; float: right; width: 100%; }
 
 #chat-room { flex-direction: column; float: right; width: 100%; height: 100vh; height: 100dvh; }
 
@@ -91,7 +91,7 @@ body:not(.login-page) .dad { display: none; }
 .msg .hl, .msg .hr { display: flex; flex-grow: 1; min-width: 0; }
 .msg .hs { flex-grow: 1; }
 .msg .user { display: block; max-width: 100%; margin-left: 1px; padding: 1px 4px; overflow: hidden; border-radius: 2px; text-overflow: ellipsis; white-space: nowrap; }
-.msg .time { display: block; margin-right: 4px; padding: 0 2px; color: grey; font-size: 12.16px; line-height: 15.808px; text-align: end; }
+.msg .time { display: block; margin-right: 4px; padding: 0 2px; color: grey; font-size: 12.16px; line-height: 1.3; text-align: end; }
 .msg .text { width: 100%; padding: 0 1px 1px 5px; overflow: hidden auto; overflow-wrap: break-word; line-height: 1.35; unicode-bidi: isolate; }
 
 /* زر مقطع يوتيوب داخل الرسالة: 200×72، والمشغل 340×180 */
@@ -125,7 +125,7 @@ body:not(.login-page) .dad { display: none; }
   background: #733e4c;
   color: #fff;
   font-size: 12.16px;
-  line-height: 15.808px;
+  line-height: 1.3;
   white-space: nowrap;
 }
 .acts .like { border-color: #d43f3a; background: #d9534f; }
@@ -181,7 +181,7 @@ body:not(.login-page) .dad { display: none; }
 #wallForm { float: none; }
 #leave, .composer .tool, .pmshare, .send { white-space: nowrap; }
 #leave {
-  flex: 0 0 29.8px;
+  flex: 0 0 auto;
   height: 32px;
   margin: 2px 0 0 -2px;
   padding: 5px;
@@ -209,22 +209,21 @@ body:not(.login-page) .dad { display: none; }
 /* الإيموجي كالأصل: صندوق 317×310 يتمرر، وفيه حاوية 300 والعناصر 20 بهامش 2 */
 #emojis { width: max-content; height: 310px; overflow: hidden auto; scrollbar-gutter: stable; padding: 0; }
 #emojis .einner { width: 300px; background: #fafafa; overflow-wrap: break-word; }
-#emojis button { display: inline; width: 20.5px; height: 20px; margin: 2px; padding: 0; overflow: hidden; border: 0; background: none; font-size: 15.2px; line-height: 19.76px; text-align: start; vertical-align: baseline; }
+#emojis button { display: inline; width: 20.5px; height: 20px; margin: 2px; padding: 0; overflow: hidden; border: 0; background: none; font-size: 15.2px; line-height: 1.3; text-align: start; vertical-align: baseline; }
 #emojis button span { display: block; font-size: 16px; line-height: 20px; text-align: center; }
 #palette { width: 262px; height: 202px; }
 #palette .cells { width: 260px; height: 200px; overflow: hidden auto; overflow-wrap: break-word; line-height: 0; }
-#palette .cells button { display: inline-block; width: 40px; height: 40px; margin: 0; padding: 0; border: 0; font-size: 15.2px; line-height: 19.76px; text-align: start; vertical-align: baseline; unicode-bidi: isolate; }
+#palette .cells button { display: inline-block; width: 40px; height: 40px; margin: 0; padding: 0; border: 0; font-size: 15.2px; line-height: 1.3; text-align: start; vertical-align: baseline; unicode-bidi: isolate; }
 #palette .cells .none { background: #fff linear-gradient(135deg, transparent 47%, red 47%, red 53%, transparent 53%); }
 
 /* الشريط السفلي: 32.8، أزرار 19.4% بين 76 و86 */
-#nav { display: flex; float: left; flex-shrink: 0; height: 32.8px; margin-top: 1px; padding-left: 1px; background: #733e4c; }
+#nav { display: flex; float: left; flex-shrink: 0; margin-top: 1px; padding-left: 1px; background: #733e4c; }
 #nav button {
   flex: 0 0 auto;
   float: left;
   width: 19.4%;
   min-width: 76px;
   max-width: 86px;
-  height: 29.8px;
   margin: 1px 1px 2px;
   padding: 4px 0;
   overflow: hidden;
@@ -232,7 +231,7 @@ body:not(.login-page) .dad { display: none; }
   border-radius: 2px;
   background: #733e4c;
   color: #fff;
-  line-height: 19.76px;
+  line-height: 1.3;
   text-align: center;
   white-space: nowrap;
 }
@@ -300,7 +299,7 @@ body:not(.login-page) .dad { display: none; }
 .cc { width: 99%; padding: 2px; overflow: hidden auto; overflow-wrap: break-word; }
 /* كالأصل: .unread { background-color: #ffc89d !important } على صف القائمة كله */
 .cc.unread, .cc.unread .urow { background: #ffc89d; }
-.cc .del { display: block; float: right; height: 26.6px; margin: -30px 2px 0 0; white-space: nowrap; unicode-bidi: isolate; padding: 2.7px 8.2px 4.1px; border: 1px solid #000; border-radius: 1px; background: #d9534f; color: #fff; font-size: 13.68px; line-height: 17.784px; }
+.cc .del { display: block; float: right; height: 26.6px; margin: -30px 2px 0 0; white-space: nowrap; unicode-bidi: isolate; padding: 2.7px 8.2px 4.1px; border: 1px solid #000; border-radius: 1px; background: #d9534f; color: #fff; font-size: 13.68px; line-height: 1.3; }
 /* البرتقالي فقط مع جديد لم يُفتح (الخاص والحائط)، ويزول عند الفتح كالأصل */
 #nav button.alert { color: orange; }
 
@@ -318,7 +317,7 @@ body:not(.login-page) .dad { display: none; }
 #pmWin .uhash:empty { display: none; }
 #pmWin .pexpand, #pmWin .pmin { float: right; white-space: nowrap; flex: 0 0 auto; height: 30px; margin: 0; padding: 8px; overflow: hidden; border: 1px solid #000; border-radius: 1px; color: #fff; text-align: left; }
 #pmWin .pexpand { width: 39.6px; background: #5bc0de; }
-#pmWin .pmin { width: 35.3px; background: #d9534f; font-size: 12.16px; line-height: 15.808px; }
+#pmWin .pmin { width: 35.3px; background: #d9534f; font-size: 12.16px; line-height: 1.3; }
 #pmWin .list { flex: 1 1 auto; padding-bottom: 2px; font-size: calc(15.2px * var(--z)); }
 #pmWin .composer { flex: 0 0 42px; }
 #privateForm .send { min-width: 37.4px; }
@@ -356,7 +355,7 @@ body:not(.login-page) .dad { display: none; }
 .urow .umsg { display: block; padding: 1px; color: #888; font-size: 13.68px; line-height: 1.35; text-align: left; }
 .urow .di3 { display: flex; flex-direction: column; float: right; margin-left: -32px; }
 .urow .flag { width: 20px; height: 20px; }
-.urow .uhash { color: grey; font-size: 10.64px; line-height: 13.832px; }
+.urow .uhash { color: grey; font-size: 10.64px; line-height: 1.3; }
 
 /* صف الغرفة: 50 بصورة 64 ورقم 20 */
 .room {
@@ -402,8 +401,8 @@ body:not(.login-page) .dad { display: none; }
 #newName { height: 48px; padding: 4px; }
 #statusLine { height: 64px; max-height: 64px; padding: 2px; }
 /* سرعة الاتصال: 90×26 تصعد 30 فوق حافة الحالة كالأصل */
-#ping { display: block; float: right; flex: 0 0 26px; width: 90px; min-width: 90px; height: 26px; margin: -30px 0 0 auto; padding: 4px; overflow: hidden; color: green; font-size: 13.68px; line-height: 17.784px; text-align: center; cursor: pointer; user-select: none; }
-.save { display: block; width: 98%; height: 33.8px; margin: 8px 0 4px 3px; padding: 6px; border: 1px solid #000; border-radius: 1px; background: #5cb85c; color: #fff; font-size: 13.68px; line-height: 17.784px; white-space: nowrap; }
+#ping { display: block; float: right; flex: 0 0 26px; width: 90px; min-width: 90px; height: 26px; margin: -30px 0 0 auto; padding: 4px; overflow: hidden; color: green; font-size: 13.68px; line-height: 1.3; text-align: center; cursor: pointer; user-select: none; }
+.save { display: block; width: 98%; height: 33.8px; margin: 8px 0 4px 3px; padding: 6px; border: 1px solid #000; border-radius: 1px; background: #5cb85c; color: #fff; font-size: 13.68px; line-height: 1.3; white-space: nowrap; }
 #zoom { display: block; width: 98%; white-space: nowrap; height: 33px; margin: 1px 4px; padding: 6px 12px; border: 1px solid #2e6da4; border-radius: 1px; background: #733e4c; color: #fff; text-align: center; }
 .toggle, .logout { display: block; width: calc(100% - 6px); height: 33.75px; margin: 2px 3px; padding: 6px; border: 1px solid #000; border-radius: 3px; background: #f8f8ff; color: #000; text-align: center; white-space: nowrap; }
 .toggle .fa { float: right; padding: 0 4px; }
@@ -424,7 +423,7 @@ body:not(.login-page) .dad { display: none; }
 .mhead::before, .mhead::after { display: table; content: " "; }
 .mhead::after { clear: both; }
 .mclose { float: right; display: inline-block; min-width: 10px; padding: 0 3px; border: 0; border-radius: 10px; background: #777; color: #fff; text-align: center; white-space: nowrap; vertical-align: middle; }
-.mtitle { display: inline-block; max-width: 100%; margin: 1px; font-size: 13.68px; line-height: 17.784px; }
+.mtitle { display: inline-block; max-width: 100%; margin: 1px; font-size: 13.68px; line-height: 1.3; }
 /* التعليقات: غلاف بهامش 5، والصندوق عائم يمينًا بهوامش 2 6 30 0 وعرض 306 */
 #replyBox { inset: 0; margin: 5px; overflow: visible; }
 #replyBox::backdrop { background: transparent; }
@@ -477,17 +476,17 @@ body:not(.login-page) .dad { display: none; }
 @media (max-width: 767px) { .pdlg { width: auto; } }
 .pcontent { width: 340px; max-width: calc(100vw - 18px); margin: -1px; overflow: hidden; border-radius: 18px; }
 .phead2 { margin-top: -1px; }
-.ptitle { display: inline-block; max-width: 100%; margin: 1px; overflow: hidden; font-size: 13.68px; line-height: 17.784px; text-overflow: ellipsis; white-space: nowrap; user-select: none; }
+.ptitle { display: inline-block; max-width: 100%; margin: 1px; overflow: hidden; font-size: 13.68px; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; user-select: none; }
 /* مكان أيقونة الرتبة في الأصل (فارغة للزوار) */
-.prank { width: 0; height: 18px; font-size: 15.2px; line-height: 19.76px; }
+.prank { width: 0; height: 18px; font-size: 15.2px; line-height: 1.3; }
 #pfName { unicode-bidi: normal; }
 .pbody { position: relative; }
 .pro { float: left; width: 100%; background: #fafafa; }
 .pfpic { float: left; width: 100%; height: 220px; }
 .pfimg { height: 220px; background: #ccc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 48'%3E%3Ccircle cx='27' cy='17' r='11' fill='%23fff'/%3E%3Cpath d='M6 48c1-13 10-18 21-18s20 5 21 18z' fill='%23fff'/%3E%3C/svg%3E") center bottom / auto 100% no-repeat; }
 .pfrow { display: inline-block; width: 100%; max-width: 100%; margin: 0; text-align: end; unicode-bidi: normal; }
-.pfco { float: left; margin: 4px; font-size: 13.68px; line-height: 17.784px; text-align: end; }
-#pfFlag { float: left; width: 24px; height: 24px; margin-top: -3px; border-radius: 1px; font-size: 15.2px; line-height: 19.76px; object-fit: contain; }
+.pfco { float: left; margin: 4px; font-size: 13.68px; line-height: 1.3; text-align: end; }
+#pfFlag { float: left; width: 24px; height: 24px; margin-top: -3px; border-radius: 1px; font-size: 15.2px; line-height: 1.3; object-fit: contain; }
 .proomw { float: right; max-width: 100%; margin: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #pfRoom { display: block; float: left; max-width: 100%; padding: 0 5px; overflow: hidden; border: 1px solid #000; border-radius: 1px; background: #733e4c; color: #fff; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 #pfRoom .rpic { width: 24px; height: 24px; background: rgba(250, 250, 250, .25); }
